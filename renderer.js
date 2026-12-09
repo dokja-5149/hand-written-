@@ -62,10 +62,10 @@ function renderSheets(options) {
   }
   function newPage(){
     body=[];y=100;
-    const sceneSeed=(seed+pages.length*307)>>>0;
-    plane=paperPlane(camera,sceneSeed);
+    const frame=photoFrame(camera,options.framing,pages.length);
+    plane=paperPlane(frame);
     pages.push(body);
-    if(!inkOnly)body.push(pageScenery(options,plane,sceneSeed,step));
+    if(!inkOnly)body.push(pageScenery(options,plane,frame,step));
     if(marks){
       for(const [x,y,h,v] of [[30,30,25,26],[764,31,-25,24],[30,1094,25,-26],[765,1092,-25,-25]]){
         const pts=[[x+h,y-1],[x,y],[x+1,y+v]].map(([u,w])=>plane.project(u,w));

@@ -18,7 +18,7 @@ TC06 | History | Open the reader profile | Previous loans appear | Pass
 # Observations
 All six checks passed with the sample catalogue.
 Repeat the return and renewal checks after the next update.`;
-const initial={text:example,samples:{},hand:'notebook',size:22,ink:'#28365b',variation:83,grain:64,camera:"left",desk:"wood",paper:'cotton',seed:417,marks:true,inkOnly:false};
+const initial={text:example,samples:{},hand:'notebook',size:22,ink:'#28365b',variation:83,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
 const labels={notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand'};
@@ -39,8 +39,10 @@ try {
     if(Object.keys(state.samples).length)labels.personal='My handwriting';
     if(Object.hasOwn(labels,draft.hand))state.hand=draft.hand;
     if(Object.values(colors).includes(draft.ink))state.ink=draft.ink;
-    if(['flat','left','right','overhead'].includes(draft.camera))state.camera=draft.camera;
-    if(['wood','slate'].includes(draft.desk))state.desk=draft.desk;
+    if(['flat','reference','first','second'].includes(draft.camera))state.camera=draft.camera;
+    // Earlier drafts used an illustrated desk and synthetic texture strength.
+    if(!draft.framing && draft.camera!=='flat')state.grain=100;
+    if(['pdf','tight'].includes(draft.framing))state.framing=draft.framing;
     if(['plain','cotton','grid','ruled'].includes(draft.paper))state.paper=draft.paper;
     for(const k of ['marks','inkOnly'])if(typeof draft[k]==='boolean')state[k]=draft[k];
   }
@@ -61,12 +63,12 @@ function updateControls(){
   for(const name of ['grain','variation','size']){
     $(name).value=state[name];$(name+'val').value=name==='size'?state[name]+' px':state[name]+'%';
   }
-  $('source').value=state.text;for(const name of ['paper','camera','desk'])$(name).value=state[name];
+  $('source').value=state.text;for(const name of ['paper','camera','framing'])$(name).value=state[name];
   for(const name of ['marks','inkOnly'])$(name).checked=state[name];
   for(const b of document.querySelectorAll('[data-hand]'))b.setAttribute('aria-pressed',b.dataset.hand===state.hand);
   for(const b of document.querySelectorAll('[data-ink]'))b.setAttribute('aria-pressed',b.dataset.ink===state.ink);
   $('grain').disabled=$('paper').disabled=$('camera').disabled=state.inkOnly;
-  $('desk').disabled=state.inkOnly||state.camera==='flat';
+  $('framing').disabled=state.inkOnly||state.camera==='flat';
 }
 function tab(name){
   for(const b of document.querySelectorAll('[data-tab]')){
@@ -91,9 +93,9 @@ for(const [name,color] of Object.entries(colors)){
   b.onclick=()=>{state.ink=color;updateControls();refresh();};$('inks').append(b);
 }
 $('source').oninput=e=>{state.text=e.target.value;page=0;clearTimeout(timer);timer=setTimeout(refresh,180);};
-for(const name of ['size','variation','grain','paper','camera','desk','marks','inkOnly']){
+for(const name of ['size','variation','grain','paper','camera','framing','marks','inkOnly']){
   $(name).oninput=e=>{
-    state[name]=e.target.type==='checkbox'?e.target.checked:['paper','camera','desk'].includes(name)?e.target.value:Number(e.target.value);
+    state[name]=e.target.type==='checkbox'?e.target.checked:['paper','camera','framing'].includes(name)?e.target.value:Number(e.target.value);
     updateControls();refresh();
   };
 }
