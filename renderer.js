@@ -32,7 +32,7 @@ function renderSheets(options) {
     letters.forEach((ch,i)=>{
       const m=movements[i],noise=()=>rnd()*strength;
       if(ch!==' '){
-        const dx=noise()*em*.10;
+        const dx=noise()*em*.13;
         const dy=(x-origin)*drift + m.lift + em*(noise()*.16+strength*.095*Math.sin(phase+x/53));
         const transform=plane.local(x+dx,baseline+dy)+'translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*16).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
         const choices=variants(ch), glyph=choices?.length?choices[Math.floor((rnd()+.5)*choices.length)]:face[ch];
@@ -40,7 +40,7 @@ function renderSheets(options) {
         if(glyph){
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
           const sx=em/1000*widthRatio*(1+noise()*.22),sy=-em/1000*(1+noise()*.32);
-          shape='<path d="'+penTrace(glyph[1],strength,rnd)+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(46+noise()*32)+'" opacity="'+(.90+noise()*.19)+'"/>';
+          shape='<path d="'+penTrace(glyph[1],strength,rnd)+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(55+noise()*38)+'" opacity="'+(.93+noise()*.13)+'"/>';
         }else shape='<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>';
         body.push(shape);
       }

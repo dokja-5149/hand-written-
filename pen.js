@@ -15,7 +15,17 @@ function penTrace(path,amount,rnd){
   const lean=rnd()*amount*.28, curl=rnd()*amount*80, pinch=rnd()*amount*.24;
   const phase=rnd()*6, lift=rnd()*amount*.12;
   return readStrokes(path).map(points=>{
-    const pts=points.map(([x,y])=>{
+    const startPull=rnd()*amount*32, endFlick=rnd()*amount*48, sag=rnd()*amount*.085;
+    const expanded=[];
+    for(let i=0;i<points.length;i++){
+      if(i){
+        const [ax,ay]=points[i-1],[bx,by]=points[i],dx=bx-ax,dy=by-ay;
+        if(dx*dx+dy*dy>26000)expanded.push([(ax+bx)/2-dy*sag,(ay+by)/2+dx*sag]);
+      }
+      expanded.push(points[i]);
+    }
+    const pts=expanded.map(([x,y],i)=>{
+      x+=i===0?startPull:i===expanded.length-1?endFlick:0;
       const h=y/700;
       return [Math.round(x+y*lean+curl*Math.sin(Math.PI*h)+x*h*pinch+amount*8*Math.sin(x*.011+y*.003+phase)),
         Math.round(y+x*lift+amount*22*Math.sin(x*.006+phase)*(.4+h))];
