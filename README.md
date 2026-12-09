@@ -12,3 +12,10 @@ Use Print / PDF for all pages. Select A4, 100% scale, and turn browser headers a
 The reference PDF and its personal details are excluded. Bundled lettering credits and licenses are in lettering.js.
 
 To package a single portable HTML file, run **python package_app.py** from the repository. Open the resulting Penroom.html directly.
+
+## Hurried writing and phone photos
+Under **Writing**, move **Writing pace** toward **Hurried** for bowed strokes, compressed words, uneven letter heights and a drifting baseline. Reshuffle for another take. Captured characters also respond to this control.
+
+Under **Paper**, adjust **Paper creases**, choose a camera angle, and select the desk surface. The camera setting applies to preview, JPG, SVG, and print/PDF. For an edge-to-edge sheet, select **Flat A4 sheet**. **Ink only** gives flat pen paths for physical stationery and plotters. **Save JPG** downloads the current page at 1588 × 2246 pixels.
+
+To dismiss the handwriting pad, use the × button, press Escape, or click outside it. Saving a character keeps the pad open for another sample.
