@@ -18,7 +18,7 @@ TC06 | History | Open the reader profile | Previous loans appear | Pass
 # Observations
 All six checks passed with the sample catalogue.
 Repeat the return and renewal checks after the next update.`;
-const initial={text:example,samples:{},hand:'notebook',size:22,ink:'#28365b',variation:68,grain:45,paper:'cotton',seed:417,marks:true,inkOnly:false};
+const initial={text:example,samples:{},hand:'notebook',size:22,ink:'#28365b',variation:83,grain:45,paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
 const labels={notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand'};

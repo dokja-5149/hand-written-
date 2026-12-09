@@ -16,23 +16,35 @@ function renderSheets(options) {
   const width = (ch, em) => ((variants(ch)?.[0]?.[0] ?? face[ch]?.[0] ?? 1000) / 1000 + .055) * em;
   const measure = (str, em) => Array.from(str).reduce((n,c) => n + width(c,em),0);
   function write(line,x,baseline,em) {
-    const phase = rnd()*6;
-    for (const ch of line) {
-      const advance = width(ch,em);
-      if(ch !== ' ') {
-        const noise = () => rnd()*strength;
-        const dx = noise()*em*.075, dy = (noise()*.12 + Math.sin(phase+x/87)*.042*strength)*em;
-        const transform = 'translate('+ (x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*12).toFixed(2)+')';
-        const choices=variants(ch);
-        const glyph=choices?.length ? choices[Math.floor((rnd()+.5)*choices.length)] : face[ch];
-        if(glyph) {
-          const widthRatio = choices?.length ? choices[0][0]/glyph[0] : 1;
-          const sx = em/1000*widthRatio*(1+noise()*.15), sy = -em/1000*(1+noise()*.20);
-          body.push('<path d="'+glyph[1]+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(43+noise()*20)+'" opacity="'+(.93+noise()*.13)+'"/>');
-        } else body.push('<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>');
+    const letters=Array.from(line), phase=rnd()*6, origin=x;
+    const drift=rnd()*strength*.032;
+    let pace=1, slant=0, lift=0;
+    const movements=letters.map((ch,i)=>{
+      if(i===0 || letters[i-1]===' '){
+        pace=1+rnd()*strength*.40;slant=rnd()*strength*20;lift=rnd()*em*strength*.19;
       }
-      x += advance;
-    }
+      const advance=width(ch,em)*(ch===' '?1+rnd()*strength*.85:pace+rnd()*strength*.13);
+      return {advance,slant,lift};
+    });
+    const total=movements.reduce((sum,m)=>sum+m.advance,0);
+    const fit=total?measure(line,em)/total:1;
+    letters.forEach((ch,i)=>{
+      const m=movements[i],noise=()=>rnd()*strength;
+      if(ch!==' '){
+        const dx=noise()*em*.10;
+        const dy=(x-origin)*drift + m.lift + em*(noise()*.16+strength*.095*Math.sin(phase+x/53));
+        const transform='translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*16).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
+        const choices=variants(ch), glyph=choices?.length?choices[Math.floor((rnd()+.5)*choices.length)]:face[ch];
+        let shape;
+        if(glyph){
+          const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
+          const sx=em/1000*widthRatio*(1+noise()*.22),sy=-em/1000*(1+noise()*.32);
+          shape='<path d="'+penTrace(glyph[1],strength,rnd)+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(46+noise()*32)+'" opacity="'+(.90+noise()*.19)+'"/>';
+        }else shape='<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>';
+        body.push(shape);
+      }
+      x+=m.advance*fit;
+    });
   }
   function wrap(str,max,em) {
     const lines=[]; let line='';
