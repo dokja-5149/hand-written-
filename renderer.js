@@ -8,11 +8,12 @@ function generator(seed) {
 }
 function renderSheets(options) {
   const {text,hand,size,ink,variation,grain,paper,seed,marks,inkOnly} = options;
-  const face = hands[hand], rnd = generator(seed), strength = variation / 100;
+  const face = hands[hand] || hands.notebook, rnd = generator(seed), strength = variation / 100;
   const pages = [];
   let y, body;
   const step = Math.ceil(size * 1.6);
-  const width = (ch, em) => ((face[ch]?.[0] ?? 1000) / 1000 + .055) * em;
+  const variants = ch => hand==='personal' ? options.samples?.[ch] : null;
+  const width = (ch, em) => ((variants(ch)?.[0]?.[0] ?? face[ch]?.[0] ?? 1000) / 1000 + .055) * em;
   const measure = (str, em) => Array.from(str).reduce((n,c) => n + width(c,em),0);
   function write(line,x,baseline,em) {
     const phase = rnd()*6;
@@ -22,7 +23,8 @@ function renderSheets(options) {
         const noise = () => rnd()*strength;
         const dx = noise()*em*.075, dy = (noise()*.12 + Math.sin(phase+x/87)*.042*strength)*em;
         const transform = 'translate('+ (x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*12).toFixed(2)+')';
-        const glyph = face[ch];
+        const choices=variants(ch);
+        const glyph=choices?.length ? choices[Math.floor((rnd()+.5)*choices.length)] : face[ch];
         if(glyph) {
           const sx = em/1000*(1+noise()*.15), sy = -em/1000*(1+noise()*.20);
           body.push('<path d="'+glyph[1]+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(43+noise()*20)+'" opacity="'+(.93+noise()*.13)+'"/>');
@@ -53,10 +55,17 @@ function renderSheets(options) {
   }
   function ensure(h){if(y+h>sheetHeight-65)newPage();}
   function table(rows){
-    const count=Math.max(...rows.map(r=>r.length)), gap=12, em=Math.max(13,size*.78);
-    const widths=Array.from({length:count},(_,i)=> Math.max(45,Math.min(230,...rows.map(r=>measure(r[i]||'',em)+gap))));
-    const total=widths.reduce((a,b)=>a+b,0);
-    const col=widths.map(w=>w/total*usable);
+    const count=rows.reduce((n,r)=>Math.max(n,r.length),0), gap=12, em=Math.max(13,size*.78);
+    // Reserve the longest word in each column before sharing spare space.
+    const mins=Array(count).fill(20), desired=Array(count).fill(20);
+    for(const row of rows)row.forEach((cell,i)=>{
+      for(const word of cell.split(/\s+/))mins[i]=Math.max(mins[i],measure(word,em)+gap+2);
+      desired[i]=Math.max(desired[i],Math.min(350,measure(cell,em)+gap+2));
+    });
+    const minimum=mins.reduce((a,b)=>a+b,0);
+    const weights=desired.map((v,i)=>Math.max(1,v-mins[i]));
+    const sum=weights.reduce((a,b)=>a+b,0);
+    const col=mins.map((w,i)=>minimum>=usable?w/minimum*usable:w+(usable-minimum)*weights[i]/sum);
     const leading=em*1.42;
     const prepare=row=>col.map((w,i)=>wrap(row[i]||'',Math.max(1,w-gap),em));
     const header=prepare(rows[0]);
