@@ -21,3 +21,5 @@ Under **Paper**, choose **Assignment paper**, **Match reference pages**, and **O
 To dismiss the handwriting pad, use the × button, press Escape, or click outside it. Saving a character keeps the pad open for another sample.
 
 Choose **KIIT bordered assignment** for the printed border, emblem and page-number field. Clear the Text box to export an unused sheet. **Dot notebook** adds a dotted writing guide. In Writing, **CN assignment · looped** and **SE assignment · print** use characters traced from the respective references. Unavailable characters use the bundled cursive or print alphabet.
+
+Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing. The style cards use the page renderer. Lecture cursive shares entry and exit points across each lowercase run. The CN preset preserves short joins sampled from the photo, and the SE preset chooses among traced variants of recurring letters. Remaining Latin characters use companion alphabets. Fresh drafts start with SE assignment print, and saved drafts keep their selected hand.

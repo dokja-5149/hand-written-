@@ -137,6 +137,11 @@ function renderSheets(options) {
     }
     drawRow(header,false);rows.slice(1).forEach(r=>drawRow(prepare(r),true));y+=9;
   }
+  if(options.specimen){
+    plane=paperPlane(photoFrame('flat','tight',0));body=[];write(text,3,23,size);
+    const w=Math.ceil(measure(text,size)+7);
+    return ['<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 '+w+' 32">'+body.join('')+'</svg>'];
+  }
   newPage();
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   for(let i=0;i<lines.length;i++){

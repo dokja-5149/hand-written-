@@ -83,5 +83,5 @@ hands.cnLoops = {...hands.script,
 
 // Complete the lowercase banks with the hand-built companion alphabets.
 // The scan renderer overlays source letterforms and connected groups.
-Object.assign(hands.sePrint,Object.fromEntries(Object.entries(hands.margin).filter(([c])=>/^[a-z]$/.test(c))));
+Object.assign(hands.sePrint,Object.fromEntries(Object.entries(hands.margin).filter(([c])=>/^[a-z]$/.test(c) && (hands.sePrint[c]===hands.notebook[c] || 'hdk'.includes(c)))));
 Object.assign(hands.cnLoops,Object.fromEntries(Object.entries(hands.lecture).filter(([c])=>/^[a-z]$/.test(c))));

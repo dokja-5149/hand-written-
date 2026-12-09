@@ -79,12 +79,8 @@ function tab(name){
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
 function addStyle(hand,label){
   const b=document.createElement('button');b.className='style';b.dataset.hand=hand;b.textContent=label;
-  let paths='',x=1;
-  for(const c of 'Notes'){
-    const [advance,path]=hand==='personal'?(state.samples[c]?.[0]||hands.notebook[c]):hands[hand][c];
-    paths+='<path d="'+path+'" transform="translate('+x+' 20) scale(.023 -.023)"/>';x+=advance*.023+1;
-  }
-  b.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 81 26" fill="none" stroke="currentColor" stroke-width="45" stroke-linecap="round">'+paths+'</svg>');
+  const [sample]=renderSheets({...initial,hand,samples:state.samples,text:'Notes',size:24,specimen:true});
+  b.insertAdjacentHTML('beforeend',sample);
   b.onclick=()=>{state.hand=hand;updateControls();refresh();};$('styles').append(b);
 }
 for(const [hand,label] of Object.entries(labels))addStyle(hand,label);
