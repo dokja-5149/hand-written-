@@ -42,12 +42,21 @@ function penTrace(path,amount,rnd,keepJunctions=false){
 
 // Advance the pen through one lowercase run. Entry and exit points use the
 // same baseline function at a shared x, including when a letter has a dot.
-function lectureRun(letters,advances,x,y,em,amount,rnd,ink,plane){
+function connectedRun(letters,advances,x,y,em,amount,rnd,ink,plane,scans,inkOnly){
   const origin=x,phase=rnd()*5,slope=rnd()*.035*amount,lean=.09+rnd()*.18*amount;
   const baseline=u=>y+(u-origin)*slope+em*.07*amount*Math.sin((u-origin)/em+phase);
   const output=[];
   for(let i=0;i<letters.length;i++){
-    const [width,data]=hands.lecture[letters[i]],step=advances[i];
+    const native=scans?.[letters[i]]?.[0],step=advances[i];
+    if(native){
+      const [width,outline,centerline]=native;
+      const sx=step/width,sy=-em/1000;
+      const transform='translate('+x+' '+baseline(x)+') scale('+sx+' '+sy+')';
+      const paint=inkOnly?'fill="none" stroke="'+ink+'" stroke-width="52"':'fill="'+ink+'" stroke="none" fill-rule="evenodd"';
+      output.push('<path transform="'+transform+'" d="'+(inkOnly?centerline:outline)+'" '+paint+'/>');
+      x+=step;continue;
+    }
+    const [width,data]=hands.lecture[letters[i]];
     const height=em*(1+rnd()*amount*.17)/1000;
     function point([u,v]){
       const aboveJoin=(v-95)*height;
@@ -55,7 +64,7 @@ function lectureRun(letters,advances,x,y,em,amount,rnd,ink,plane){
       return px.toFixed(2)+' '+(baseline(px)-aboveJoin-.095*em).toFixed(2);
     }
     const path=readStrokes(data).map(line=>'M'+line.map(point).join('L')).join('');
-    const weight=em*(.054+rnd()*amount*.011);
+    const weight=em*((scans ? .062 : .054)+rnd()*amount*.011);
     output.push('<path d="'+path+'" stroke-width="'+weight.toFixed(2)+'"/>');x+=step;
   }
   return '<g transform="'+plane.local(origin,y)+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round">'+output.join('')+'</g>';

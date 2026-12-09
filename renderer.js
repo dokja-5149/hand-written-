@@ -16,7 +16,7 @@ function renderSheets(options) {
   const camera=inkOnly?"flat":options.camera;
   const step = Math.ceil(size * 1.6);
   const variants = ch => hand==='personal' ? options.samples?.[ch] : null;
-  const sampleBank=inkOnly?null:hand==='cnLoops'?referenceInk.loop:hand==='sePrint'?referenceInk.report:null;
+  const sampleBank=hand==='cnLoops'?referenceInk.loop:hand==='sePrint'?referenceInk.report:null;
   const joinKeys=hand==='cnLoops' && sampleBank?Object.keys(sampleBank).sort((a,b)=>b.length-a.length):[];
   function units(str){
     if(!joinKeys.length)return Array.from(str);
@@ -29,7 +29,7 @@ function renderSheets(options) {
   }
   const width=(ch,em)=>{
     const raw=sampleBank?.[ch]?.[0]?.[0]??variants(ch)?.[0]?.[0]??face[ch]?.[0]??1000;
-    const tracking=hand==='lecture'&&/^[a-z]$/.test(ch)?0:hand==='cnLoops'?.012:.055;
+    const tracking=(hand==='lecture'||hand==='cnLoops')&&/^[a-z]+$/.test(ch)?0:hand==='cnLoops'?.012:.055;
     return (raw/1000+tracking)*em;
   };
   const measure=(str,em)=>units(str).reduce((sum,ch)=>sum+width(ch,em),0);
@@ -49,10 +49,10 @@ function renderSheets(options) {
     let resume=0;
     letters.forEach((ch,i)=>{
       if(i<resume)return;
-      if(hand==='lecture' && /^[a-z]$/.test(ch)){
-        let end=i+1;while(end<letters.length && /^[a-z]$/.test(letters[end]))end++;
+      if((hand==='lecture'||hand==='cnLoops') && /^[a-z]+$/.test(ch)){
+        let end=i+1;while(end<letters.length && /^[a-z]+$/.test(letters[end]))end++;
         const steps=movements.slice(i,end).map(m=>m.advance*fit);
-        body.push(lectureRun(letters.slice(i,end),steps,x,baseline+movements[i].lift,em,strength,rnd,ink,plane));
+        body.push(connectedRun(letters.slice(i,end),steps,x,baseline+movements[i].lift,em,strength,rnd,ink,plane,sampleBank,inkOnly));
         x+=steps.reduce((a,b)=>a+b,0);resume=end;return;
       }
       const m=movements[i],noise=()=>rnd()*strength;
@@ -66,7 +66,7 @@ function renderSheets(options) {
         if(scans){
           const [w,d]=scans[Math.floor((rnd()+.5)*scans.length)];
           const sx=em/1000*scans[0][0]/w*(1+noise()*.08),sy=-em/1000*(1+noise()*.08);
-          shape='<path d="'+d+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="'+ink+'" fill-rule="evenodd" opacity="'+(.93+noise()*.10)+'"/>';
+          shape='<path d="'+d+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-width="49" stroke-linejoin="round" stroke-linecap="round" opacity="'+(.93+noise()*.10)+'"/>';
         }else if(glyph){
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
           const alternate=hand==='margin' && printAlternates[ch] && rnd()>0?printAlternates[ch]:glyph;
