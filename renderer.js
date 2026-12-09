@@ -26,7 +26,8 @@ function renderSheets(options) {
         const choices=variants(ch);
         const glyph=choices?.length ? choices[Math.floor((rnd()+.5)*choices.length)] : face[ch];
         if(glyph) {
-          const sx = em/1000*(1+noise()*.15), sy = -em/1000*(1+noise()*.20);
+          const widthRatio = choices?.length ? choices[0][0]/glyph[0] : 1;
+          const sx = em/1000*widthRatio*(1+noise()*.15), sy = -em/1000*(1+noise()*.20);
           body.push('<path d="'+glyph[1]+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(43+noise()*20)+'" opacity="'+(.93+noise()*.13)+'"/>');
         } else body.push('<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>');
       }
