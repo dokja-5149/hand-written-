@@ -1,0 +1,43 @@
+// The pad baseline maps to y=0 in the same coordinate space as bundled strokes.
+const pad=$('pad'), dialog=$('trainer');
+let strokes=[], pointer=null, activePath;
+function sampleCharacter(){return Array.from($('character').value.trim())[0]||'';}
+function padStatus(){
+  const ch=sampleCharacter(), count=state.samples[ch]?.length||0;
+  $('sampleCount').textContent=ch ? count+' saved for “'+ch+'”' : 'Enter a character.';
+  $('saveGlyph').disabled=!ch || !strokes.length;
+}
+function clearPad(){strokes=[];pointer=null;$('drawn').replaceChildren();padStatus();}
+$('capture').onclick=()=>{clearPad();dialog.showModal();};
+$('clearPad').onclick=clearPad;
+$('character').oninput=clearPad;
+function point(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse());
+  return [Math.round(Math.max(0,Math.min(300,p.x))),Math.round(Math.max(0,Math.min(180,p.y)))];
+}
+pad.onpointerdown=e=>{
+  if(pointer!==null || e.button!==0)return;
+  pointer=e.pointerId;pad.setPointerCapture(pointer);
+  const p=point(e);strokes.push([p]);
+  activePath=document.createElementNS('http://www.w3.org/2000/svg','path');
+  activePath.setAttribute('d','M'+p+'l.1 .1');$('drawn').append(activePath);padStatus();
+};
+pad.onpointermove=e=>{
+  if(pointer!==e.pointerId)return;
+  const stroke=strokes[strokes.length-1],p=point(e);
+  if(p.toString()===stroke[stroke.length-1].toString())return;
+  stroke.push(p);activePath.setAttribute('d','M'+stroke.join('L'));
+};
+pad.onlostpointercapture=()=>{pointer=null;};
+$('saveGlyph').onclick=()=>{
+  const ch=sampleCharacter();if(!ch||!strokes.length)return;
+  let left=300,right=0;
+  for(const line of strokes)for(const [x] of line){left=Math.min(left,x);right=Math.max(right,x);}
+  const d=strokes.map(line=>{
+    const points=line.map(([x,y])=>Math.round((x-left)*7+24)+' '+Math.round((135-y)*7));
+    return 'M'+points.join('L')+(points.length===1?'L'+points[0]: '');
+  }).join(' ');
+  (state.samples[ch]??=[]).push([Math.max(140,(right-left)*7+94),d]);
+  if(!labels.personal){labels.personal='My handwriting';addStyle('personal',labels.personal);}
+  state.hand='personal';clearPad();updateControls();refresh();
+};
