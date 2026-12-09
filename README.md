@@ -1,0 +1,10 @@
+# Penroom
+An offline handwriting editor for Windows and the web. Download this repository as a ZIP, extract the whole folder, and open index.html in Edge, Chrome, or Firefox. No installation, server, account, or build step is required.
+
+Type or paste notes into the editor. Start a line with # for an underlined heading, or separate cells with | for a table. Consecutive table lines form one table and the first row repeats on continuation pages. The example uses fictional assignment content.
+
+Choose a hand, pen color, writing size, and variation. Choose a paper stock and adjust its texture. The same seed reproduces your writing across preview and print. Drafts are saved in the browser when local storage is available.
+
+Use Print / PDF for all pages. Select A4, 100% scale, and turn browser headers and footers off. For real ruled or textured stationery select Ink only. The SVG export contains the current page. Its ink-only version uses vector centerlines for supported characters and can be imported into pen-plotter software. Actual pen writing requires a plotter and its own driver. Unsupported characters use system text fallback.
+
+The reference PDF and its personal details are excluded. Bundled lettering credits and licenses are in lettering.js.
