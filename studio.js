@@ -18,10 +18,10 @@ TC06 | History | Open the reader profile | Previous loans appear | Pass
 # Observations
 All six checks passed with the sample catalogue.
 Repeat the return and renewal checks after the next update.`;
-const initial={text:example,samples:{},hand:'sePrint',size:22,ink:'#28365b',variation:83,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
+const initial={text:example,samples:{},hand:'everyday',size:22,ink:'#28365b',variation:83,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
-const labels={letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
+const labels={everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
 try {
   const draft=JSON.parse(localStorage.getItem(key));
   if(draft && typeof draft.text==='string'){

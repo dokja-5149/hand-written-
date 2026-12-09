@@ -69,3 +69,48 @@ function connectedRun(letters,advances,x,y,em,amount,rnd,ink,plane,scans,inkOnly
   }
   return '<g transform="'+plane.local(origin,y)+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round">'+output.join('')+'</g>';
 }
+
+// Pick a few easy-to-write joins, then lift for a printed letter. Long words
+// always contain both gestures. Digits, capitals and punctuation stay separate.
+function mixedGroups(letters,amount,rnd){
+  const groups=[];
+  let i=0;
+  while(i<letters.length){
+    const left=letters.length-i, pair=letters[i]+(letters[i+1]||'');
+    const easy=/^(th|he|in|an|er|on|en|ll|le|st|ou|re|nd|ri|ti|te)$/i.test(pair);
+    const start=groups.length===0 && left>=4;
+    const join=left>=2 && (start||rnd()+.5<(easy?.80:.38)+amount*.12);
+    let count=1;
+    if(join){
+      count=2;
+      if(left>3 && rnd()+.5<.28+amount*.34)count++;
+      if(start)count=Math.min(count,left-1);
+    }
+    groups.push({start:i,count,joined:join});i+=count;
+    if(join && i<letters.length){groups.push({start:i,count:1,joined:false});i++;}
+  }
+  return groups;
+}
+function mixedWord(letters,advances,x,y,em,amount,rnd,ink,plane){
+  const origin=x,phase=rnd()*5,tilt=rnd()*.026*amount;
+  const baseline=u=>y+(u-origin)*tilt+Math.sin((u-origin)/(em*2)+phase)*em*.055*amount;
+  const groups=mixedGroups(letters,amount,rnd),out=[];
+  for(const group of groups){
+    const at=group.start,steps=advances.slice(at,at+group.count),height=baseline(x);
+    if(group.joined){
+      // Reserve room for the pen lift at the end of this run.
+      const last=steps.length-1, gap=Math.min(steps[last]*.15,em*.065);
+      steps[last]-=gap;
+      out.push(connectedRun(letters.slice(at,at+group.count),steps,x,height,em,amount,rnd,ink,plane,null,false));
+      x+=steps.reduce((s,w)=>s+w,0)+gap;
+    }else{
+      const ch=letters[at], alternate=printAlternates[ch];
+      const [w,d]=alternate && rnd()>0?alternate:hands.margin[ch];
+      const sx=steps[0]/w*.91,sy=-em/1000*(1+rnd()*amount*.11);
+      const tr=plane.local(x,height)+'translate('+x+' '+height+') skewX('+(-5+rnd()*amount*6)+') scale('+sx+' '+sy+')';
+      out.push('<path d="'+penTrace(d,amount*.47,rnd)+'" transform="'+tr+'" fill="none" stroke="'+ink+'" stroke-width="'+(53+rnd()*amount*10)+'" stroke-linejoin="round" stroke-linecap="round"/>');
+      x+=steps[0];
+    }
+  }
+  return out.join('');
+}

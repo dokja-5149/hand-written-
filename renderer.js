@@ -8,7 +8,7 @@ function generator(seed) {
 }
 function renderSheets(options) {
   const {text,hand,size,ink,variation,grain,paper,seed,marks,inkOnly} = options;
-  const face = hands[hand] || hands.notebook, rnd = generator(seed), strength = variation / 100;
+  const face = hand==='everyday'?hands.margin:(hands[hand] || hands.notebook), rnd = generator(seed), strength = variation / 100;
   const bordered=paper==='bordered',margin=bordered?87:55;
   const usable=sheetWidth-2*margin, firstBaseline=bordered?143:100;
   const pages = [],frames=[];
@@ -29,6 +29,7 @@ function renderSheets(options) {
   }
   const width=(ch,em)=>{
     const raw=sampleBank?.[ch]?.[0]?.[0]??variants(ch)?.[0]?.[0]??face[ch]?.[0]??1000;
+    if(hand==='everyday' && /^[a-z]$/.test(ch))return (hands.margin[ch][0]+hands.lecture[ch][0])*.0005*em;
     const tracking=(hand==='lecture'||hand==='cnLoops')&&/^[a-z]+$/.test(ch)?0:hand==='cnLoops'?.012:.055;
     return (raw/1000+tracking)*em;
   };
@@ -49,10 +50,11 @@ function renderSheets(options) {
     let resume=0;
     letters.forEach((ch,i)=>{
       if(i<resume)return;
-      if((hand==='lecture'||hand==='cnLoops') && /^[a-z]+$/.test(ch)){
+      if((hand==='lecture'||hand==='cnLoops'||hand==='everyday') && /^[a-z]+$/.test(ch)){
         let end=i+1;while(end<letters.length && /^[a-z]+$/.test(letters[end]))end++;
         const steps=movements.slice(i,end).map(m=>m.advance*fit);
-        body.push(connectedRun(letters.slice(i,end),steps,x,baseline+movements[i].lift,em,strength,rnd,ink,plane,sampleBank,inkOnly));
+        const run=letters.slice(i,end),y=baseline+movements[i].lift;
+        body.push(hand==='everyday'?mixedWord(run,steps,x,y,em,strength,rnd,ink,plane):connectedRun(run,steps,x,y,em,strength,rnd,ink,plane,sampleBank,inkOnly));
         x+=steps.reduce((a,b)=>a+b,0);resume=end;return;
       }
       const m=movements[i],noise=()=>rnd()*strength;
