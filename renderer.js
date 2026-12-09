@@ -11,7 +11,7 @@ function renderSheets(options) {
   const face = hands[hand] || hands.notebook, rnd = generator(seed), strength = variation / 100;
   const bordered=paper==='bordered',margin=bordered?87:55;
   const usable=sheetWidth-2*margin, firstBaseline=bordered?143:100;
-  const pages = [];
+  const pages = [],frames=[];
   let y, body, plane;
   const camera=inkOnly?"flat":options.camera;
   const step = Math.ceil(size * 1.6);
@@ -66,7 +66,7 @@ function renderSheets(options) {
     body=[];y=firstBaseline;
     const frame=photoFrame(camera,options.framing,pages.length);
     plane=paperPlane(frame);
-    pages.push(body);
+    pages.push(body);frames.push(frame);
     if(!inkOnly)body.push(pageScenery(options,plane,frame,step));
     if(bordered){
       if(!inkOnly)body.push(assignmentBorder(plane));
@@ -126,5 +126,5 @@ function renderSheets(options) {
       y+=heading?step*1.35:step;
     }
   }
-  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+parts.join('')+'</svg>');
+  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+parts.join('')+extraCreases(options,frames[i])+'</svg>');
 }

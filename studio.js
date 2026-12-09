@@ -26,7 +26,7 @@ try {
   const draft=JSON.parse(localStorage.getItem(key));
   if(draft && typeof draft.text==='string'){
     state.text=draft.text;
-    for(const [name,min,max] of [['size',15,36],['variation',0,100],['grain',0,100],['seed',0,4294967295]]){
+    for(const [name,min,max] of [['size',15,36],['variation',0,100],['grain',0,300],['seed',0,4294967295]]){
       if(Number.isInteger(draft[name]) && draft[name]>=min && draft[name]<=max)state[name]=draft[name];
     }
     if(draft.samples && typeof draft.samples==='object'){
