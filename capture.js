@@ -14,6 +14,9 @@ function closeTrainer(){
   $('capture').focus();
 }
 $('closeTrainer').onclick=closeTrainer;
+dialog.onkeydown=e=>{
+  if(e.key==='Escape'){e.preventDefault();closeTrainer();}
+};
 dialog.oncancel=e=>{e.preventDefault();closeTrainer();};
 dialog.onclick=e=>{
   if(e.target!==dialog)return;
