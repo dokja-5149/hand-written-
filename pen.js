@@ -74,17 +74,22 @@ function connectedRun(letters,advances,x,y,em,amount,rnd,ink,plane,scans,inkOnly
 // always contain both gestures. Digits, capitals and punctuation stay separate.
 function mixedGroups(letters,amount,rnd){
   const groups=[];
-  let i=0;
+  let i=0, hadJoin=false;
+  // Some short words are written in one motion. Longer words may start
+  // with a printed initial before the writer settles into a joined run.
+  if(letters.length===3 && rnd()+.5<.26+amount*.23)return [{start:0,count:3,joined:true}];
+  if(letters.length>=4 && rnd()+.5<.42){groups.push({start:0,count:1,joined:false});i++;}
   while(i<letters.length){
     const left=letters.length-i, pair=letters[i]+(letters[i+1]||'');
     const easy=/^(th|he|in|an|er|on|en|ll|le|st|ou|re|nd|ri|ti|te)$/i.test(pair);
-    const start=groups.length===0 && left>=4;
+    const start=!hadJoin && letters.length>=4 && (i===0||left<=3);
     const join=left>=2 && (start||rnd()+.5<(easy?.80:.38)+amount*.12);
     let count=1;
     if(join){
       count=2;
       if(left>3 && rnd()+.5<.28+amount*.34)count++;
-      if(start)count=Math.min(count,left-1);
+      if(start && i===0)count=Math.min(count,left-1);
+      hadJoin=true;
     }
     groups.push({start:i,count,joined:join});i+=count;
     if(join && i<letters.length){groups.push({start:i,count:1,joined:false});i++;}
