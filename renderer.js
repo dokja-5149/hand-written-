@@ -16,33 +16,62 @@ function renderSheets(options) {
   const camera=inkOnly?"flat":options.camera;
   const step = Math.ceil(size * 1.6);
   const variants = ch => hand==='personal' ? options.samples?.[ch] : null;
-  const width = (ch, em) => ((variants(ch)?.[0]?.[0] ?? face[ch]?.[0] ?? 1000) / 1000 + .055) * em;
-  const measure = (str, em) => Array.from(str).reduce((n,c) => n + width(c,em),0);
-  function write(line,x,baseline,em) {
-    const letters=Array.from(line), phase=rnd()*6, origin=x;
-    const drift=rnd()*strength*.032;
-    let pace=1, slant=0, lift=0;
+  const sampleBank=inkOnly?null:hand==='cnLoops'?referenceInk.loop:hand==='sePrint'?referenceInk.report:null;
+  const joinKeys=hand==='cnLoops' && sampleBank?Object.keys(sampleBank).sort((a,b)=>b.length-a.length):[];
+  function units(str){
+    if(!joinKeys.length)return Array.from(str);
+    const tokens=[];
+    for(let i=0;i<str.length;){
+      const token=joinKeys.find(k=>str.startsWith(k,i))||String.fromCodePoint(str.codePointAt(i));
+      tokens.push(token);i+=token.length;
+    }
+    return tokens;
+  }
+  const width=(ch,em)=>{
+    const raw=sampleBank?.[ch]?.[0]?.[0]??variants(ch)?.[0]?.[0]??face[ch]?.[0]??1000;
+    const tracking=hand==='lecture'&&/^[a-z]$/.test(ch)?0:hand==='cnLoops'?.012:.055;
+    return (raw/1000+tracking)*em;
+  };
+  const measure=(str,em)=>units(str).reduce((sum,ch)=>sum+width(ch,em),0);
+  function write(line,x,baseline,em){
+    const letters=units(line),phase=rnd()*6,origin=x;
+    const drift=rnd()*strength*.020;
+    let pace=1,slant=0,lift=0;
     const movements=letters.map((ch,i)=>{
-      if(i===0 || letters[i-1]===' '){
-        pace=1+rnd()*strength*.40;slant=rnd()*strength*20;lift=rnd()*em*strength*.19;
+      if(i===0||letters[i-1]===' '){
+        pace=1+rnd()*strength*.31;slant=rnd()*strength*12;lift=rnd()*em*strength*.11;
       }
-      const advance=width(ch,em)*(ch===' '?1+rnd()*strength*.85:pace+rnd()*strength*.13);
+      const advance=width(ch,em)*(ch===' '?1+rnd()*strength*.60:pace+rnd()*strength*.085);
       return {advance,slant,lift};
     });
     const total=movements.reduce((sum,m)=>sum+m.advance,0);
     const fit=total?measure(line,em)/total:1;
+    let resume=0;
     letters.forEach((ch,i)=>{
+      if(i<resume)return;
+      if(hand==='lecture' && /^[a-z]$/.test(ch)){
+        let end=i+1;while(end<letters.length && /^[a-z]$/.test(letters[end]))end++;
+        const steps=movements.slice(i,end).map(m=>m.advance*fit);
+        body.push(lectureRun(letters.slice(i,end),steps,x,baseline+movements[i].lift,em,strength,rnd,ink,plane));
+        x+=steps.reduce((a,b)=>a+b,0);resume=end;return;
+      }
       const m=movements[i],noise=()=>rnd()*strength;
       if(ch!==' '){
-        const dx=noise()*em*.13;
-        const dy=(x-origin)*drift + m.lift + em*(noise()*.16+strength*.095*Math.sin(phase+x/53));
-        const transform=plane.local(x+dx,baseline+dy)+'translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*16).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
+        const dx=noise()*em*.075;
+        const dy=(x-origin)*drift + m.lift + em*(noise()*.072+strength*.060*Math.sin(phase+x/53));
+        const transform=plane.local(x+dx,baseline+dy)+'translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*8).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
         const choices=variants(ch), glyph=choices?.length?choices[Math.floor((rnd()+.5)*choices.length)]:face[ch];
         let shape;
-        if(glyph){
+        const scans=sampleBank?.[ch];
+        if(scans){
+          const [w,d]=scans[Math.floor((rnd()+.5)*scans.length)];
+          const sx=em/1000*scans[0][0]/w*(1+noise()*.08),sy=-em/1000*(1+noise()*.08);
+          shape='<path d="'+d+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="'+ink+'" fill-rule="evenodd" opacity="'+(.93+noise()*.10)+'"/>';
+        }else if(glyph){
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
-          const sx=em/1000*widthRatio*(1+noise()*.22),sy=-em/1000*(1+noise()*.32);
-          shape='<path d="'+penTrace(glyph[1],strength,rnd)+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(55+noise()*38)+'" opacity="'+(.93+noise()*.13)+'"/>';
+          const alternate=hand==='margin' && printAlternates[ch] && rnd()>0?printAlternates[ch]:glyph;
+          const sx=em/1000*widthRatio*glyph[0]/alternate[0]*(1+noise()*.13),sy=-em/1000*(1+noise()*.19);
+          shape='<path d="'+penTrace(alternate[1],strength,rnd,hand==='cnLoops'||hand==='sePrint')+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(55+noise()*38)+'" opacity="'+(.93+noise()*.13)+'"/>';
         }else shape='<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>';
         body.push(shape);
       }
@@ -55,7 +84,7 @@ function renderSheets(options) {
       if(line && measure(line+' '+word,em)>max) {lines.push(line);line='';}
       if(line) line+=' ';
       let used=measure(line,em);
-      for(const ch of word) {
+      for(const ch of units(word)) {
         if(line && used+width(ch,em)>max){lines.push(line);line='';used=0;}
         line+=ch;used+=width(ch,em);
       }

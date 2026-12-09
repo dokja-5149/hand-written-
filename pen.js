@@ -10,7 +10,7 @@ function readStrokes(path){
   centerlines.set(path,lines);
   return lines;
 }
-function penTrace(path,amount,rnd){
+function penTrace(path,amount,rnd,keepJunctions=false){
   if(!amount)return path;
   const lean=rnd()*amount*.28, curl=rnd()*amount*80, pinch=rnd()*amount*.24;
   const phase=rnd()*6, lift=rnd()*amount*.12;
@@ -25,7 +25,7 @@ function penTrace(path,amount,rnd){
       expanded.push(points[i]);
     }
     const pts=expanded.map(([x,y],i)=>{
-      x+=i===0?startPull:i===expanded.length-1?endFlick:0;
+      if(!keepJunctions)x+=i===0?startPull:i===expanded.length-1?endFlick:0;
       const h=y/700;
       return [Math.round(x+y*lean+curl*Math.sin(Math.PI*h)+x*h*pinch+amount*8*Math.sin(x*.011+y*.003+phase)),
         Math.round(y+x*lift+amount*22*Math.sin(x*.006+phase)*(.4+h))];
@@ -38,4 +38,25 @@ function penTrace(path,amount,rnd){
     }
     return d+'L'+pts[pts.length-1];
   }).join('');
+}
+
+// Advance the pen through one lowercase run. Entry and exit points use the
+// same baseline function at a shared x, including when a letter has a dot.
+function lectureRun(letters,advances,x,y,em,amount,rnd,ink,plane){
+  const origin=x,phase=rnd()*5,slope=rnd()*.035*amount,lean=.09+rnd()*.18*amount;
+  const baseline=u=>y+(u-origin)*slope+em*.07*amount*Math.sin((u-origin)/em+phase);
+  const output=[];
+  for(let i=0;i<letters.length;i++){
+    const [width,data]=hands.lecture[letters[i]],step=advances[i];
+    const height=em*(1+rnd()*amount*.17)/1000;
+    function point([u,v]){
+      const aboveJoin=(v-95)*height;
+      const px=x+u/width*step+lean*aboveJoin;
+      return px.toFixed(2)+' '+(baseline(px)-aboveJoin-.095*em).toFixed(2);
+    }
+    const path=readStrokes(data).map(line=>'M'+line.map(point).join('L')).join('');
+    const weight=em*(.054+rnd()*amount*.011);
+    output.push('<path d="'+path+'" stroke-width="'+weight.toFixed(2)+'"/>');x+=step;
+  }
+  return '<g transform="'+plane.local(origin,y)+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round">'+output.join('')+'</g>';
 }
