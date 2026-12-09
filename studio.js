@@ -102,10 +102,30 @@ $('prev').onclick=()=>{page--;showPage();};$('next').onclick=()=>{page++;showPag
 $('print').onclick=()=>window.print();
 window.addEventListener('beforeprint',()=>{refresh();$('preview').replaceChildren();$('printPages').innerHTML=sheets.join('');});
 window.addEventListener('afterprint',()=>{$('printPages').replaceChildren();showPage();});
+function download(blob,name){
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 $('svg').onclick=()=>{
-  refresh();
-  const url=URL.createObjectURL(new Blob([sheets[page]],{type:'image/svg+xml'}));
-  const link=document.createElement('a');link.href=url;link.download='penroom-page-'+(page+1)+'.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  refresh();download(new Blob([sheets[page]],{type:'image/svg+xml'}),'penroom-page-'+(page+1)+'.svg');
+};
+async function jpegPage(svg){
+  const image=new Image();
+  // Same-document data URI keeps the embedded paper image readable offline.
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=1588;canvas.height=2246;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1588,2246);
+  ctx.drawImage(image,0,0,1588,2246);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('JPEG encoding failed')),'image/jpeg',.94));
+}
+$('jpg').onclick=async()=>{
+  const button=$('jpg');button.disabled=true;
+  try{
+    refresh();const number=page+1,blob=await jpegPage(sheets[page]);
+    download(blob,'penroom-page-'+number+'.jpg');
+  }catch{$('saved').textContent='JPEG export failed. Save SVG or use Print / PDF.';}
+  finally{button.disabled=false;}
 };
 window.addEventListener('pagehide',persist);
 updateControls();tab('writing');refresh();
