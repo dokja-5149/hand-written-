@@ -1,0 +1,19 @@
+"""Bundle the offline app into a single shareable HTML file."""
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent
+html = (ROOT / "index.html").read_text(encoding="utf-8")
+html = html.replace(
+    '<link rel="stylesheet" href="studio.css">',
+    "<style>" + (ROOT / "studio.css").read_text(encoding="utf-8") + "</style>",
+)
+
+
+def inline_script(match):
+    source = (ROOT / match.group(1)).read_text(encoding="utf-8")
+    return "<script>" + source.replace("</script", r"<\/script") + "</script>"
+
+
+html = re.sub(r'<script src="([\w.-]+)"></script>', inline_script, html)
+(ROOT / "Penroom.html").write_text(html, encoding="utf-8")
