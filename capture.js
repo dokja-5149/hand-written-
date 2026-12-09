@@ -9,6 +9,17 @@ function padStatus(){
 }
 function clearPad(){strokes=[];pointer=null;$('drawn').replaceChildren();padStatus();}
 $('capture').onclick=()=>{clearPad();dialog.showModal();};
+function closeTrainer(){
+  if(dialog.open)dialog.close();
+  $('capture').focus();
+}
+$('closeTrainer').onclick=closeTrainer;
+dialog.oncancel=e=>{e.preventDefault();closeTrainer();};
+dialog.onclick=e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeTrainer();
+};
 $('clearPad').onclick=clearPad;
 $('character').oninput=clearPad;
 function point(e){

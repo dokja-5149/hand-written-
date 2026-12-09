@@ -26,7 +26,7 @@
 <label class="check"><input id="marks" type="checkbox"> Corner marks and page numbers</label>
 <label class="check"><input id="inkOnly" type="checkbox"> Ink only</label><p class="hint">For printing on your own stationery or exporting pen paths.</p></section>
 </aside></div></main>
-<dialog id="trainer"><form method="dialog"><h2>Your handwriting</h2><button aria-label="Close handwriting capture">×</button></form>
+<dialog id="trainer" aria-labelledby="trainerTitle"><div class="dialogBar"><h2 id="trainerTitle">Your handwriting</h2><button type="button" id="closeTrainer" aria-label="Close handwriting capture">×</button></div>
 <p class="hint">Choose a character, then draw it on the baseline. Save several versions for natural repeats. Unsampled characters use notebook print.</p>
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
