@@ -43,7 +43,7 @@ try {
     // Earlier drafts used an illustrated desk and synthetic texture strength.
     if(!draft.framing && draft.camera!=='flat')state.grain=100;
     if(['pdf','tight'].includes(draft.framing))state.framing=draft.framing;
-    if(['plain','cotton','grid','ruled'].includes(draft.paper))state.paper=draft.paper;
+    if(['plain','cotton','grid','ruled','bordered','dots'].includes(draft.paper))state.paper=draft.paper;
     for(const k of ['marks','inkOnly'])if(typeof draft[k]==='boolean')state[k]=draft[k];
   }
 } catch {}

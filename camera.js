@@ -30,6 +30,15 @@ function pageScenery(settings,plane,frame,step){
     for(let y=0;y<sheetHeight;y+=20)segment(0,y,sheetWidth,y);
     for(let x=0;x<sheetWidth;x+=20)segment(x,0,x,sheetHeight);
   }
+  if(settings.paper==='dots'){
+    const dots=[];
+    for(let y=22;y<sheetHeight-16;y+=22)for(let x=22;x<sheetWidth-16;x+=22){
+      const [u,v]=plane.project(x,y);
+      if(u>=frame.x*sheetWidth && u<=(frame.x+frame.w)*sheetWidth && v>=frame.y*sheetHeight && v<=(frame.y+frame.h)*sheetHeight)
+        dots.push('M'+u.toFixed(1)+' '+v.toFixed(1)+'h.1');
+    }
+    art+='<path d="'+dots.join('')+'" fill="none" stroke="#8b9593" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>';
+  }
   if(rules.length)art+='<svg x="'+frame.x*sheetWidth+'" y="'+frame.y*sheetHeight+'" width="'+frame.w*sheetWidth+'" height="'+frame.h*sheetHeight+'" viewBox="'+[frame.x*sheetWidth,frame.y*sheetHeight,frame.w*sheetWidth,frame.h*sheetHeight].join(' ')+'">' +'<path d="'+rules.join('')+'" fill="none" stroke="#8d9f9d" opacity=".50" stroke-width=".8"/></svg>';
   return art;
 }

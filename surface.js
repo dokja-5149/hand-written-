@@ -14,7 +14,7 @@ function photoFrame(camera,framing,page){
 function surfaceLayer(settings,frame){
   const {index,x,y,w,h}=frame;
   const bounds=' x="'+x*sheetWidth+'" y="'+y*sheetHeight+'" width="'+w*sheetWidth+'" height="'+h*sheetHeight+'"';
-  const base={cotton:'#cec7bd',plain:'#fff',ruled:'#f2eee4',grid:'#edf2e8'}[settings.paper];
-  const tint=settings.paper==='cotton'?1:settings.paper==='plain'?.37:.65;
+  const base={cotton:'#cec7bd',plain:'#fff',ruled:'#f2eee4',grid:'#edf2e8',bordered:'#fff',dots:'#f7f6ef'}[settings.paper];
+  const tint=settings.paper==='cotton'?1:settings.paper==='bordered'?.08:settings.paper==='plain'?.37:.65;
   return '<rect width="794" height="1123" fill="white"/><rect'+bounds+' fill="'+base+'"/><image'+bounds+' preserveAspectRatio="none" opacity="'+(settings.grain/100*tint)+'" href="'+paperPhotos[index]+'"/>';
 }

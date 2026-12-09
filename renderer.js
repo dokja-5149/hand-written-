@@ -1,6 +1,6 @@
 // All geometry is in a 794 × 1123 A4 coordinate system.
-const sheetWidth = 794, sheetHeight = 1123, margin = 55;
-const usable = sheetWidth - 2 * margin;
+const sheetWidth = 794, sheetHeight = 1123;
+
 const escaped = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 function generator(seed) {
   let state = seed >>> 0;
@@ -9,6 +9,8 @@ function generator(seed) {
 function renderSheets(options) {
   const {text,hand,size,ink,variation,grain,paper,seed,marks,inkOnly} = options;
   const face = hands[hand] || hands.notebook, rnd = generator(seed), strength = variation / 100;
+  const bordered=paper==='bordered',margin=bordered?87:55;
+  const usable=sheetWidth-2*margin, firstBaseline=bordered?143:100;
   const pages = [];
   let y, body, plane;
   const camera=inkOnly?"flat":options.camera;
@@ -61,12 +63,15 @@ function renderSheets(options) {
     lines.push(line); return lines;
   }
   function newPage(){
-    body=[];y=100;
+    body=[];y=firstBaseline;
     const frame=photoFrame(camera,options.framing,pages.length);
     plane=paperPlane(frame);
     pages.push(body);
     if(!inkOnly)body.push(pageScenery(options,plane,frame,step));
-    if(marks){
+    if(bordered){
+      if(!inkOnly)body.push(assignmentBorder(plane));
+      if(marks && text.trim())write(String(pages.length),675,71,17);
+    }else if(marks){
       for(const [x,y,h,v] of [[30,30,25,26],[764,31,-25,24],[30,1094,25,-26],[765,1092,-25,-25]]){
         const pts=[[x+h,y-1],[x,y],[x+1,y+v]].map(([u,w])=>plane.project(u,w));
         body.push('<path d="M'+pts.join('L')+'" stroke="'+ink+'" opacity=".8" fill="none" stroke-width="1.5"/>');
@@ -92,7 +97,7 @@ function renderSheets(options) {
     const header=prepare(rows[0]);
     function drawRow(cells,repeat){
       const n=Math.max(...cells.map(c=>c.length));
-      if(y+n*leading+8>sheetHeight-65 && y>100 && n*leading<850){newPage();if(repeat)drawRow(header,false);}
+      if(y+n*leading+8>sheetHeight-65 && y>firstBaseline && n*leading<850){newPage();if(repeat)drawRow(header,false);}
       for(let j=0;j<n;j++){
         if(y+leading>sheetHeight-65){newPage();if(repeat && Math.max(...header.map(c=>c.length))*leading<400)drawRow(header,false);}
         let x=margin;
