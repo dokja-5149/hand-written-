@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penroom — Handwriting studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="logo" aria-hidden="true">✎</span>Penroom</div><span class="divider"></span><span class="subbrand">Writing desk</span><span class="saved" id="saved" role="status"></span></div></header>
+<main>
+<section class="intro"><div><h1>Handwriting studio<span>.</span></h1><p>Turn your text into handwritten pages.</p></div><button id="print" class="primary">Print / Save PDF <span aria-hidden="true">↗</span></button></section>
+<div class="desk">
+<section class="preview panel"><div class="panelhead"><h2>Page preview</h2><span class="format">A4 · Portrait</span></div>
+<div class="mat"><div id="preview"></div></div>
+<div class="tools"><div class="pager"><button id="prev" aria-label="Previous page">‹</button><span id="pagecount" aria-live="polite"></span><button id="next" aria-label="Next page">›</button></div><button id="svg">↓ &nbsp; Save SVG</button></div></section>
+<aside class="panel settings"><div class="panelhead"><h2>Studio controls</h2></div>
+<nav aria-label="Editor sections"><button data-tab="content">Text</button><button data-tab="writing">Writing</button><button data-tab="stock">Paper</button></nav>
+<section id="content" hidden><label for="source">Document text</label><textarea id="source" spellcheck="true"></textarea><p class="hint">Use # for an underlined heading and | between table cells.</p></section>
+<section id="writing"><h3>Handwriting style</h3><div id="styles"></div><button class="personal" id="capture">+ Add your handwriting</button><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
+<label for="size">Writing size <output id="sizeval"></output></label><input type="range" id="size" min="15" max="36">
+<label for="variation">Writing realism <output id="variationval"></output></label><input type="range" id="variation" min="0" max="100">
+<div class="ends"><span>Uniform</span><span>Expressive</span></div>
+<button class="secondary" id="shuffle">⟳ &nbsp; Reshuffle strokes</button></section>
+<section id="stock" hidden><label for="paper">Paper stock</label><select id="paper"><option value="cotton">Warm cotton</option><option value="plain">Plain white</option><option value="ruled">Ruled notebook</option><option value="grid">Graph paper</option></select>
+<label for="grain">Paper texture <output id="grainval"></output></label><input type="range" id="grain" min="0" max="100"><div class="ends"><span>Smooth</span><span>Grainy</span></div>
+<label class="check"><input id="marks" type="checkbox"> Corner marks and page numbers</label>
+<label class="check"><input id="inkOnly" type="checkbox"> Ink only</label><p class="hint">For printing on your own stationery or exporting pen paths.</p></section>
+</aside></div></main>
+<dialog id="trainer"><form method="dialog"><h2>Your handwriting</h2><button aria-label="Close handwriting capture">×</button></form>
+<p class="hint">Choose a character, then draw it on the baseline. Save several versions for natural repeats. Unsampled characters use notebook print.</p>
+<label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
+<svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+<p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>
+<script src="lettering.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="capture.js"></script>
+</body></html>
