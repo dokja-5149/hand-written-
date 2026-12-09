@@ -22,7 +22,9 @@
 <div class="ends"><span>Careful</span><span>Hurried</span></div>
 <button class="secondary" id="shuffle">⟳ &nbsp; Reshuffle strokes</button></section>
 <section id="stock" hidden><label for="paper">Paper stock</label><select id="paper"><option value="cotton">Warm cotton</option><option value="plain">Plain white</option><option value="ruled">Ruled notebook</option><option value="grid">Graph paper</option></select>
-<label for="grain">Paper texture <output id="grainval"></output></label><input type="range" id="grain" min="0" max="100"><div class="ends"><span>Smooth</span><span>Grainy</span></div>
+<label for="grain">Paper creases <output id="grainval"></output></label><input type="range" id="grain" min="0" max="100"><div class="ends"><span>Pressed flat</span><span>Crumpled</span></div>
+<label for="camera">Camera angle</label><select id="camera"><option value="left">Phone · from the left</option><option value="right">Phone · from the right</option><option value="overhead">Phone · overhead</option><option value="flat">Flat A4 sheet</option></select>
+<label for="desk">Background</label><select id="desk"><option value="wood">Walnut desk</option><option value="slate">Slate tabletop</option></select>
 <label class="check"><input id="marks" type="checkbox"> Corner marks and page numbers</label>
 <label class="check"><input id="inkOnly" type="checkbox"> Ink only</label><p class="hint">For printing on your own stationery or exporting pen paths.</p></section>
 </aside></div></main>
@@ -31,5 +33,5 @@
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
 <p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>
-<script src="lettering.js"></script><script src="pen.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="capture.js"></script>
+<script src="lettering.js"></script><script src="surface.js"></script><script src="camera.js"></script><script src="pen.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="capture.js"></script>
 </body></html>

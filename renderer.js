@@ -10,7 +10,8 @@ function renderSheets(options) {
   const {text,hand,size,ink,variation,grain,paper,seed,marks,inkOnly} = options;
   const face = hands[hand] || hands.notebook, rnd = generator(seed), strength = variation / 100;
   const pages = [];
-  let y, body;
+  let y, body, plane;
+  const camera=inkOnly?"flat":options.camera;
   const step = Math.ceil(size * 1.6);
   const variants = ch => hand==='personal' ? options.samples?.[ch] : null;
   const width = (ch, em) => ((variants(ch)?.[0]?.[0] ?? face[ch]?.[0] ?? 1000) / 1000 + .055) * em;
@@ -33,7 +34,7 @@ function renderSheets(options) {
       if(ch!==' '){
         const dx=noise()*em*.10;
         const dy=(x-origin)*drift + m.lift + em*(noise()*.16+strength*.095*Math.sin(phase+x/53));
-        const transform='translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*16).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
+        const transform=plane.local(x+dx,baseline+dy)+'translate('+(x+dx).toFixed(2)+' '+(baseline+dy).toFixed(2)+') rotate('+(noise()*16).toFixed(2)+') skewX('+m.slant.toFixed(2)+')';
         const choices=variants(ch), glyph=choices?.length?choices[Math.floor((rnd()+.5)*choices.length)]:face[ch];
         let shape;
         if(glyph){
@@ -60,9 +61,16 @@ function renderSheets(options) {
     lines.push(line); return lines;
   }
   function newPage(){
-    body=[];pages.push(body);y=100;
+    body=[];y=100;
+    const sceneSeed=(seed+pages.length*307)>>>0;
+    plane=paperPlane(camera,sceneSeed);
+    pages.push(body);
+    if(!inkOnly)body.push(pageScenery(options,plane,sceneSeed,step));
     if(marks){
-      body.push('<path d="M29 56l1 -26 25 -1 M739 30l25 1 1 24 M29 1068l1 26 25 -1 M740 1093l25 -1 -1 -25" stroke="'+ink+'" opacity=".8" fill="none" stroke-width="1.5"/>');
+      for(const [x,y,h,v] of [[30,30,25,26],[764,31,-25,24],[30,1094,25,-26],[765,1092,-25,-25]]){
+        const pts=[[x+h,y-1],[x,y],[x+1,y+v]].map(([u,w])=>plane.project(u,w));
+        body.push('<path d="M'+pts.join('L')+'" stroke="'+ink+'" opacity=".8" fill="none" stroke-width="1.5"/>');
+      }
       write('Page No. '+pages.length, sheetWidth-167,60,16);
     }
   }
@@ -109,21 +117,9 @@ function renderSheets(options) {
     for(const line of wrap(heading?lines[i].slice(2):lines[i],usable-6,em)){
       ensure(step); const x=heading?(sheetWidth-measure(line,em))/2:margin;
       write(line,x,y,em);
-      if(heading && line)body.push('<path d="M'+x+' '+(y+7)+' q'+measure(line,em)*.5+' 2 '+measure(line,em)+' -1" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
+      if(heading && line)body.push('<path d="M'+plane.project(x,y+7)+' Q'+plane.project(x+measure(line,em)*.51,y+10)+' '+plane.project(x+measure(line,em),y+6)+'" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
       y+=heading?step*1.35:step;
     }
   }
-  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+(inkOnly?'':paperLayer(paper,grain,seed+i,step)) +parts.join('')+'</svg>');
-}
-let grainTile;
-function paperLayer(stock,grain,seed,step){
-  if(!grainTile) {
-    const tile=document.createElement('canvas'); tile.width=tile.height=150;
-    const ctx=tile.getContext('2d'), data=ctx.createImageData(150,150), rnd=generator(742);
-    for(let i=0;i<data.data.length;i+=4){const tone=rnd()>0?255:57;data.data.set([tone,tone,tone,Math.floor((rnd()+.5)*85)],i);}
-    ctx.putImageData(data,0,0);grainTile=tile.toDataURL();
-  }
-  const color={cotton:'#f6efdf',plain:'#ffffff',ruled:'#fcfaf2',grid:'#f1f5ee'}[stock];
-  const rules=stock==='ruled'?'<path d="M0 '+(step-.4)+'H794" stroke="#abbccf" stroke-width=".8"/>':stock==='grid'?'<path d="M0 0H20V20" stroke="#aebfb1" fill="none" stroke-width="1"/>':'';
-  return '<defs><pattern id="fiber'+seed+'" patternUnits="userSpaceOnUse" width="150" height="150"><image href="'+grainTile+'" width="150" height="150"/></pattern><pattern id="rule'+seed+'" y="'+(stock==='ruled'?104:0)+'" patternUnits="userSpaceOnUse" width="'+(stock==='grid'?20:794)+'" height="'+(stock==='grid'?20:step)+'">'+rules+'</pattern></defs><rect width="794" height="1123" fill="'+color+'"/><rect width="794" height="1123" fill="url(#fiber'+seed+')" opacity="'+grain/100+'"/>'+(rules?'<rect width="794" height="1123" fill="url(#rule'+seed+')"/>':'');
+  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+parts.join('')+'</svg>');
 }
