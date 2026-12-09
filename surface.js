@@ -34,7 +34,7 @@ function surfaceImage(settings,plane,seed){
   const canvas=document.createElement('canvas');
   canvas.width=560;canvas.height=792;
   const ctx=canvas.getContext('2d'),buf=ctx.createImageData(canvas.width,canvas.height);
-  const color={cotton:[237,230,214],plain:[252,252,249],ruled:[246,245,232],grid:[234,240,232]}[paper];
+  const color={cotton:[231,224,209],plain:[252,252,249],ruled:[246,245,232],grid:[234,240,232]}[paper];
   const seams=paperFolds(seed),rnd=generator(seed^8123),wear=grain/100;
   const photo=camera!=='flat', wood=desk!=='slate', shift=rnd()*5;
   for(let py=0,i=0;py<canvas.height;py++){
@@ -45,14 +45,24 @@ function surfaceImage(settings,plane,seed){
       const den=plane.ia*X+plane.ib*Y+plane.ic;
       const u=(plane.ua*X+plane.ub*Y+plane.uc)/den;
       const v=(plane.va*X+plane.vb*Y+plane.vc)/den;
-      const grainNoise=rnd(),edge=Math.min(u,1-u,v*1.41,(1-v)*1.41);
+      const grainNoise=rnd();
+      const curl=wear*(.0015*Math.sin(v*17+shift)+.00045*Math.sin(v*81));
+      const edge=Math.min(u-curl,1-u+curl,v*1.41,(1-v)*1.41);
       let rgb,shade;
-      if(edge>=0){
+      if(edge>-.0012 || !photo){
         rgb=color;
         const broad=Math.sin(u*5+v*3+shift)*Math.cos(v*6-shift)*3.5;
-        const crushed=foldLight(u,v,seams)+broad+2*Math.sin(19*u-7*v+Math.sin(11*v));
-        shade=wear*(crushed+grainNoise*3);
-        if(photo)shade+=4-10*X-6*Y-4*(X-.4)**2;
+        const pulp=1.6*Math.sin(u*31+v*11+Math.sin(v*33))*Math.cos(v*23-u*8);
+        const crushed=1.32*foldLight(u,v,seams)+broad+pulp+2*Math.sin(19*u-7*v+Math.sin(11*v));
+        shade=wear*(crushed+grainNoise*6);
+        if(photo){
+          shade+=4-10*X-6*Y-4*(X-.4)**2;
+          if(edge<.0012){
+            const mix=Math.max(0,Math.min(1,.5+edge/.0024));
+            const deskColor=wood?[99,73,52]:[63,66,66];
+            rgb=color.map((c,i)=>c*mix+deskColor[i]*(1-mix));
+          }
+        }
       }else{
         rgb=wood?[122,91,66]:[88,91,91];
         const fiber=wood?Math.sin(Y*703+row*1.7+X*5+Math.sin(X*8+Y*19))+
