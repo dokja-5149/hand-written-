@@ -19,3 +19,14 @@ function trace(rows) {
 test('a blank sample gives a recoverable crop error', () => {
   assert.throws(() => trace(['...', '...']), /No dark ink found/);
 });
+
+test('a letter counter has the opposite winding to its outline', () => {
+  const { loops } = trace(['###', '#.#', '###']);
+  function signedArea(points) {
+    return points.reduce((sum, [x,y], i) => {
+      const [u,v] = points[(i+1) % points.length];
+      return sum + x*v - u*y;
+    }, 0) / 2;
+  }
+  assert.deepEqual(Array.from(loops, signedArea).sort((a,b) => a-b), [-1, 9]);
+});
