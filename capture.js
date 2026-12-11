@@ -51,7 +51,10 @@ $('saveGlyph').onclick=()=>{
     const points=line.map(([x,y])=>Math.round((x-left)*7+24)+' '+Math.round((135-y)*7));
     return 'M'+points.join('L')+(points.length===1?'L'+points[0]: '');
   }).join(' ');
-  (state.samples[ch]??=[]).push([Math.max(140,(right-left)*7+94),d]);
+  saveSample(ch,[Math.max(140,(right-left)*7+94),d]);
+};
+function saveSample(ch,form){
+  (state.samples[ch]??=[]).push(form);
   if(!labels.personal){labels.personal='My handwriting';addStyle('personal',labels.personal);}
   state.hand='personal';clearPad();updateControls();refresh();
 };

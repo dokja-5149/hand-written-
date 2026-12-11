@@ -38,7 +38,7 @@ try {
     if(draft.samples && typeof draft.samples==='object'){
       for(const [ch,forms] of Object.entries(draft.samples)){
         if(Array.from(ch).length!==1 || !Array.isArray(forms))continue;
-        const safe=forms.filter(f=>Array.isArray(f)&&Number.isFinite(f[0])&&f[0]>0&&typeof f[1]==='string'&&/^[ML0-9., -]+$/.test(f[1]));
+        const safe=forms.filter(f=>Array.isArray(f)&&Number.isFinite(f[0])&&f[0]>0&&typeof f[1]==='string'&&(f[2]==='outline'?/^[MLZ0-9., -]+$/:/^[ML0-9., -]+$/).test(f[1]));
         if(safe.length)state.samples[ch]=safe;
       }
     }

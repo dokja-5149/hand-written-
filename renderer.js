@@ -69,6 +69,9 @@ function renderSheets(options) {
           const [w,d]=scans[Math.floor((rnd()+.5)*scans.length)];
           const sx=em/1000*scans[0][0]/w*(1+noise()*.08),sy=-em/1000*(1+noise()*.08);
           shape='<path d="'+d+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-width="49" stroke-linejoin="round" stroke-linecap="round" opacity="'+(.93+noise()*.10)+'"/>';
+        }else if(glyph?.[2]==='outline'){
+          const sx=em/1000*choices[0][0]/glyph[0],sy=-em/1000;
+          shape='<path d="'+glyph[1]+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="'+ink+'" fill-rule="evenodd"/>';
         }else if(glyph){
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
           const alternate=hand==='margin' && printAlternates[ch] && rnd()>0?printAlternates[ch]:glyph;
