@@ -28,7 +28,7 @@ Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing.
 
 ## Assignment tools
 
-- In **Text**, select a word and choose **Insert correction**, then type its replacement. For example, `[[teh=>the]]` prints the first word with an uneven strike and writes the second beside it. Use corrections in paragraphs or headings.
+- In **Text**, select a word and choose **Insert correction**, then type its replacement. For example, `[[teh=>the]]` prints the first word with an uneven strike and writes the second beside it. Use corrections in paragraphs, headings or table cells.
 - Pages fill automatically. Use **Insert page break** for a new section. **Save assignment PDF** downloads every page, in order, as one A4 PDF with the same appearance as the preview. Print / Save PDF is also available.
 - **Insert graph or diagram** turns dark linework in a PNG, JPG or WebP into ink. It preserves the uploaded shapes, including axis labels. For best results, crop closely and use a light, even background. Keep diagram line variation at zero for original geometry or raise it for a slight hand-drawn wobble. Move the diagram marker to its own line anywhere in the text.
 - **Writing → Add your handwriting → Import characters from a handwriting PDF** opens a local PDF. Choose the page, enter the character, drag a tight box around it and save. Repeat for other characters or variants. Imported outlines retain the shapes you selected. The browser draft stores those shapes and the diagrams. The original PDF stays on your device.

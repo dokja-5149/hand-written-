@@ -118,7 +118,8 @@ function renderSheets(options) {
     const count=rows.reduce((n,r)=>Math.max(n,r.length),0), gap=12, em=Math.max(13,size*.78);
     // Reserve the longest word in each column before sharing spare space.
     const mins=Array(count).fill(20), desired=Array(count).fill(20);
-    for(const row of rows)row.forEach((cell,i)=>{
+    for(const row of rows)row.forEach((raw,i)=>{
+      const cell=correctionText(raw).visible;
       for(const word of cell.split(/\s+/))mins[i]=Math.max(mins[i],measure(word,em)+gap+2);
       desired[i]=Math.max(desired[i],Math.min(350,measure(cell,em)+gap+2));
     });
@@ -127,7 +128,7 @@ function renderSheets(options) {
     const sum=weights.reduce((a,b)=>a+b,0);
     const col=mins.map((w,i)=>minimum>=usable?w/minimum*usable:w+(usable-minimum)*weights[i]/sum);
     const leading=em*1.42;
-    const prepare=row=>col.map((w,i)=>wrap(row[i]||'',Math.max(1,w-gap),em));
+    const prepare=row=>col.map((w,i)=>layoutText(row[i]||'',Math.max(1,w-gap),em));
     const header=prepare(rows[0]);
     function drawRow(cells,repeat){
       const n=Math.max(...cells.map(c=>c.length));
@@ -135,7 +136,7 @@ function renderSheets(options) {
       for(let j=0;j<n;j++){
         if(y+leading>sheetHeight-65){newPage();if(repeat && Math.max(...header.map(c=>c.length))*leading<400)drawRow(header,false);}
         let x=margin;
-        cells.forEach((c,i)=>{if(c[j])write(c[j],x,y,em);x+=col[i];});
+        cells.forEach((c,i)=>{if(c[j])writeLine(c[j],x,y,em);x+=col[i];});
         y+=leading;
       }
       y+=8;
@@ -158,6 +159,23 @@ function renderSheets(options) {
       visible+=' '+match[2].trim();end=match.index+match[0].length;
     }
     return {visible:visible+raw.slice(end),crossed};
+  }
+  function layoutText(raw,max,em){
+    const {visible,crossed}=correctionText(raw.trim().replace(/\s+/g,' '));
+    let position=0;
+    return wrap(visible,max,em).map(text=>{
+      const start=visible.indexOf(text,position);position=start+text.length;
+      const strikes=[];
+      for(const [a,b] of crossed){
+        const left=Math.max(a,start),right=Math.min(b,position);
+        if(left<right)strikes.push([measure(visible.slice(start,left),em),measure(visible.slice(left,right),em)]);
+      }
+      return {text,strikes};
+    });
+  }
+  function writeLine(line,x,y,em){
+    write(line.text,x,y,em);
+    for(const [offset,width] of line.strikes)strike(x+offset,y,width,em);
   }
   function strike(x,baseline,w,em){
     const pts=[];
@@ -194,18 +212,11 @@ function renderSheets(options) {
       i--;table(rows);continue;
     }
     const heading=/^#\s/.test(lines[i]), em=heading?size*1.28:size;
-    const raw=(heading?lines[i].slice(2):lines[i]).trim().replace(/\s+/g,' ');
-    const {visible,crossed}=correctionText(raw);
-    let position=0;
-    for(const line of wrap(visible,usable-6,em)){
-      ensure(step); const x=heading?(sheetWidth-measure(line,em))/2:margin;
-      write(line,x,y,em);
-      const start=visible.indexOf(line,position);
-      position=start+line.length;
-      for(const [a,b] of crossed){
-        const left=Math.max(a,start),right=Math.min(b,position);
-        if(left<right)strike(x+measure(visible.slice(start,left),em),y,measure(visible.slice(left,right),em),em);
-      }
+    const raw=heading?lines[i].slice(2):lines[i];
+    for(const item of layoutText(raw,usable-6,em)){
+      const line=item.text;
+      ensure(step);const x=heading?(sheetWidth-measure(line,em))/2:margin;
+      writeLine(item,x,y,em);
       if(heading && line)body.push('<path d="M'+plane.project(x,y+7)+' Q'+plane.project(x+measure(line,em)*.51,y+10)+' '+plane.project(x+measure(line,em),y+6)+'" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
       y+=heading?step*1.35:step;
     }
