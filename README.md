@@ -25,3 +25,13 @@ Choose **KIIT bordered assignment** for the printed border, emblem and page-numb
 Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing. The style cards use the page renderer. Lecture cursive shares entry and exit points across each lowercase run. The CN preset preserves short joins sampled from the photo, and the SE preset chooses among traced variants of recurring letters. Remaining Latin characters use companion alphabets. Fresh drafts start with Everyday semi-cursive, and saved drafts keep their selected hand.
 
 **Everyday semi-cursive** joins short lowercase groups and prints individual letters within the same word. Capitals, digits and punctuation stay distinct. The Writing pace slider influences join length and spacing, and Reshuffle produces a different repeatable take. **Letter cursive** and **Storybook hand** provide two further alphabets.
+
+## Assignment tools
+
+- In **Text**, select a word and choose **Insert correction**, then type its replacement. For example, `[[teh=>the]]` prints the first word with an uneven strike and writes the second beside it. Use corrections in paragraphs or headings.
+- Pages fill automatically. Use **Insert page break** for a new section. **Save assignment PDF** downloads every page, in order, as one A4 PDF with the same appearance as the preview. Print / Save PDF is also available.
+- **Insert graph or diagram** turns dark linework in a PNG, JPG or WebP into ink. It preserves the uploaded shapes, including axis labels. For best results, crop closely and use a light, even background. Keep diagram line variation at zero for original geometry or raise it for a slight hand-drawn wobble. Move the diagram marker to its own line anywhere in the text.
+- **Writing → Add your handwriting → Import characters from a handwriting PDF** opens a local PDF. Choose the page, enter the character, drag a tight box around it and save. Repeat for other characters or variants. Imported outlines retain the shapes you selected. The browser draft stores those shapes and the diagrams. The original PDF stays on your device.
+- **SE field notes** and **Assignment small caps** use the additional SE and CN reference tracings. Under **Paper**, raise crumple above 100% for soft fold ridges, adjust paper dirt for smudges near the edges, and adjust phone focus blur for a slightly out-of-focus photo. Zero dirt and blur preserve a clean, sharp page.
+
+PDF import uses bundled Mozilla PDF.js 5.6.205 under the Apache License 2.0. See PDFJS-LICENSE.txt.
