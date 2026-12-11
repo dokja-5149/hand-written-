@@ -30,3 +30,10 @@ test('a letter counter has the opposite winding to its outline', () => {
   }
   assert.deepEqual(Array.from(loops, signedArea).sort((a,b) => a-b), [-1, 9]);
 });
+
+test('disconnected graph marks stay in separate contours', () => {
+  const { loops } = trace(['#...#', '#...#']);
+  assert.equal(loops.length, 2);
+  const leftEdges = Array.from(loops, points => Math.min(...points.map(([x]) => x)));
+  assert.deepEqual(leftEdges.sort((a,b) => a-b), [0, 4]);
+});
