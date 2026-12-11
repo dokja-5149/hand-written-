@@ -34,3 +34,15 @@ test('the PDF page tree preserves assignment order', async () => {
   });
   assert.deepEqual(contents, labels);
 });
+
+test('xref entries point to exact byte offsets after binary images', async () => {
+  const pdf = await pdfText([Uint8Array.of(0, 10, 128, 255), 'next']);
+  const offset = Number(pdf.match(/startxref\n(\d+)/)[1]);
+  const lines = pdf.slice(offset).split('\n');
+  assert.equal(lines[0], 'xref');
+  const count = Number(lines[1].split(' ')[1]);
+  for (let id = 1; id < count; id++) {
+    const start = Number(lines[id + 2].slice(0, 10));
+    assert.ok(pdf.startsWith(id + ' 0 obj\n', start));
+  }
+});
