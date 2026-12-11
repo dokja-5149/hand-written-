@@ -15,7 +15,7 @@
 <div class="tools"><div class="pager"><button id="prev" aria-label="Previous page">‹</button><span id="pagecount" aria-live="polite"></span><button id="next" aria-label="Next page">›</button></div><div class="downloads"><button id="jpg">Save JPG</button><button id="svg">Save SVG</button></div></div></section>
 <aside class="panel settings"><div class="panelhead"><h2>Studio controls</h2></div>
 <nav aria-label="Editor sections"><button data-tab="content">Text</button><button data-tab="writing">Writing</button><button data-tab="stock">Paper</button></nav>
-<section id="content" hidden><label for="source">Document text</label><textarea id="source" spellcheck="true"></textarea><p class="hint">Use # for an underlined heading and | between table cells.</p></section>
+<section id="content" hidden><label for="source">Document text</label><textarea id="source" spellcheck="true"></textarea><p class="hint">Use # for an underlined heading and | between table cells. In paragraphs, type [[wrnog=>wrong]] to cross out a word and write its correction.</p><button id="correct">Insert correction</button></section>
 <section id="writing"><h3>Handwriting style</h3><div id="styles"></div><button class="personal" id="capture">+ Add your handwriting</button><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
 <label for="size">Writing size <output id="sizeval"></output></label><input type="range" id="size" min="15" max="36">
 <label for="variation">Writing pace <output id="variationval"></output></label><input type="range" id="variation" min="0" max="100">

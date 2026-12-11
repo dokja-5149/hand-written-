@@ -144,6 +144,25 @@ function renderSheets(options) {
     const w=Math.ceil(measure(text,size)+7);
     return ['<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 '+w+' 32">'+body.join('')+'</svg>'];
   }
+  function correctionText(raw){
+    let visible='',end=0;
+    const crossed=[];
+    for(const match of raw.matchAll(/\[\[([^\]\n]+?)=> *([^\]\n]+?)\]\]/g)){
+      visible+=raw.slice(end,match.index);
+      const wrong=match[1].trim(),start=visible.length;
+      visible+=wrong;
+      crossed.push([start,visible.length]);
+      visible+=' '+match[2].trim();end=match.index+match[0].length;
+    }
+    return {visible:visible+raw.slice(end),crossed};
+  }
+  function strike(x,baseline,w,em){
+    const pts=[];
+    for(let i=0;i<=6;i++){
+      pts.push(plane.project(x-1+(w+3)*i/6,baseline-em*.24+rnd()*em*.12));
+    }
+    body.push('<path d="M'+pts.join('L')+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(em*.075)+'"/>');
+  }
   newPage();
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   for(let i=0;i<lines.length;i++){
@@ -155,9 +174,18 @@ function renderSheets(options) {
       i--;table(rows);continue;
     }
     const heading=/^#\s/.test(lines[i]), em=heading?size*1.28:size;
-    for(const line of wrap(heading?lines[i].slice(2):lines[i],usable-6,em)){
+    const raw=(heading?lines[i].slice(2):lines[i]).trim().replace(/\s+/g,' ');
+    const {visible,crossed}=correctionText(raw);
+    let position=0;
+    for(const line of wrap(visible,usable-6,em)){
       ensure(step); const x=heading?(sheetWidth-measure(line,em))/2:margin;
       write(line,x,y,em);
+      const start=visible.indexOf(line,position);
+      position=start+line.length;
+      for(const [a,b] of crossed){
+        const left=Math.max(a,start),right=Math.min(b,position);
+        if(left<right)strike(x+measure(visible.slice(start,left),em),y,measure(visible.slice(left,right),em),em);
+      }
       if(heading && line)body.push('<path d="M'+plane.project(x,y+7)+' Q'+plane.project(x+measure(line,em)*.51,y+10)+' '+plane.project(x+measure(line,em),y+6)+'" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
       y+=heading?step*1.35:step;
     }

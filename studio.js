@@ -95,6 +95,13 @@ for(const name of ['size','variation','dirt','blur','grain','paper','camera','fr
     updateControls();refresh();
   };
 }
+$('correct').onclick=()=>{
+  const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
+  const wrong=source.value.slice(start,end)||'wrong';
+  source.setRangeText('[['+wrong+'=>correction]]',start,end,'end');
+  source.focus();source.setSelectionRange(start+wrong.length+4,start+wrong.length+14);
+  source.dispatchEvent(new Event('input'));
+};
 $('shuffle').onclick=()=>{state.seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh();};
 $('prev').onclick=()=>{page--;showPage();};$('next').onclick=()=>{page++;showPage();};
 $('print').onclick=()=>window.print();
