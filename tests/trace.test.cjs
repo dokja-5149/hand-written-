@@ -37,3 +37,10 @@ test('disconnected graph marks stay in separate contours', () => {
   const leftEdges = Array.from(loops, points => Math.min(...points.map(([x]) => x)));
   assert.deepEqual(leftEdges.sort((a,b) => a-b), [0, 4]);
 });
+
+test('ink touching the crop edges retains the full outline', () => {
+  const { loops, width, height } = trace(['####', '####']);
+  assert.equal(loops.length, 1);
+  const corners = Array.from(loops[0], point => point.join(',')).sort();
+  assert.deepEqual(corners, ['0,0', '0,'+height, width+',0', width+','+height].sort());
+});
