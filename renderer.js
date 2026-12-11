@@ -166,6 +166,22 @@ function renderSheets(options) {
   newPage();
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   for(let i=0;i<lines.length;i++){
+    const diagramId=/^\[diagram:(\d+)\]$/.exec(lines[i].trim())?.[1];
+    const diagram=diagramId && options.diagrams?.[diagramId];
+    if(diagram){
+      const scale=Math.min(usable/diagram.width,420/diagram.height,2);
+      const w=diagram.width*scale,h=diagram.height*scale;
+      ensure(h+step);
+      const left=(sheetWidth-w)/2,top=y-size*.6;
+      const phase=Number(diagramId)%17+seed%19;
+      const wobble=(options.wobble??35)/100;
+      const d=contourPath(diagram.loops,(a,b)=>{
+        const x=left+a*scale+wobble*(Math.sin(b/18+phase)+.5*Math.sin(a/24));
+        const v=top+b*scale+wobble*(Math.sin(a/19+phase)+.5*Math.sin(b/16));
+        return plane.project(x,v).map(n=>n.toFixed(2));
+      });
+      body.push('<path d="'+d+'" fill="'+ink+'" fill-rule="evenodd"/>');y+=h+step;continue;
+    }
     if(lines[i].includes('|')){
       const rows=[];
       while(i<lines.length && lines[i].includes('|')){
