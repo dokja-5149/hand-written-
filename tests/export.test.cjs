@@ -46,3 +46,12 @@ test('xref entries point to exact byte offsets after binary images', async () =>
     assert.ok(pdf.startsWith(id + ' 0 obj\n', start));
   }
 });
+
+test('PDF image stream lengths preserve arbitrary binary bytes', async () => {
+  const image = Buffer.from([255,216,0,10,101,110,100,115,116,114,101,97,109,255,217]);
+  const pdf = await pdfText([image]);
+  const header = /\/DCTDecode \/Length (\d+) >>\nstream\n/.exec(pdf);
+  assert.equal(Number(header[1]), image.length);
+  const start = header.index + header[0].length;
+  assert.deepEqual(Buffer.from(pdf.slice(start, start + image.length), 'latin1'), image);
+});
