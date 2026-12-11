@@ -19,10 +19,22 @@ function surfaceLayer(settings,frame){
   return '<rect width="794" height="1123" fill="white"/><rect'+bounds+' fill="'+base+'"/><image'+bounds+' preserveAspectRatio="none" opacity="'+(Math.min(100,settings.grain)/100*tint)+'" href="'+paperPhotos[index]+'"/>';
 }
 
-function extraCreases(settings,frame){
-  if(settings.inkOnly || settings.grain<=100)return '';
-  const intensity=(settings.grain-100)/200;
-  const x=frame.x*sheetWidth,y=frame.y*sheetHeight,w=frame.w*sheetWidth,h=frame.h*sheetHeight;
-  const transform=frame.index?'translate('+ (2*x+w)+' 0) scale(-1 1)':'';
-  return '<image x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" transform="'+transform+'" preserveAspectRatio="none" opacity="'+intensity+'" href="'+creaseTexture+'"/>';
+function paperWear(settings,frame,page){
+  const dirt=(settings.dirt||0)/100, folds=Math.max(0,(settings.grain-100)/200);
+  if(!folds && !dirt)return '';
+  const rnd=generator(settings.seed+page*7919+126), random=()=>rnd()+.5;
+  const parts=[];
+  // Build tapered ridges with a soft shadow on one side of a shared crease.
+  for(let i=0;i<10 && folds;i++){
+    const x=random()*794,y=random()*1123,length=75+random()*275;
+    const bend=rnd()*19, angle=random()*180, spread=3+random()*7;
+    const shape='M0 0 Q'+length*.5+' '+bend+' '+length+' 0 Q'+length*.48+' ';
+    parts.push('<g transform="translate('+x+' '+y+') rotate('+angle+')" style="filter:blur(1.5px)"><path d="'+shape+(bend+spread)+' 0 0" fill="#67594a" opacity="'+folds*.19+'"/><path d="'+shape+(bend-spread*.65)+' 0 0" fill="white" opacity="'+folds*.26+'"/></g>');
+  }
+  for(let i=0;i<65 && dirt;i++){
+    const edge=i%3===0, x=edge?(i%2?0:794)+rnd()*44:random()*794,y=random()*1123;
+    const radius=edge?22+random()*64:1+random()*6;
+    parts.push('<ellipse cx="'+x+'" cy="'+y+'" rx="'+radius+'" ry="'+radius*(.3+random())+'" fill="#775f46" opacity="'+dirt*(.025+random()*.085)+'" style="filter:blur('+Math.max(.6,radius*.32)+'px)"/>');
+  }
+  return '<svg x="'+frame.x*794+'" y="'+frame.y*1123+'" width="'+frame.w*794+'" height="'+frame.h*1123+'" viewBox="0 0 794 1123" preserveAspectRatio="none">'+parts.join('')+'</svg>';
 }

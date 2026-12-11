@@ -98,7 +98,7 @@ function renderSheets(options) {
     const frame=photoFrame(camera,options.framing,pages.length);
     plane=paperPlane(frame);
     pages.push(body);frames.push(frame);
-    if(!inkOnly)body.push(pageScenery(options,plane,frame,step));
+    if(!inkOnly)body.push(pageScenery(options,plane,frame,step)+paperWear(options,frame,pages.length-1));
     if(bordered){
       if(!inkOnly)body.push(assignmentBorder(plane));
       if(marks && text.trim())write(String(pages.length),675,71,17);
@@ -162,5 +162,5 @@ function renderSheets(options) {
       y+=heading?step*1.35:step;
     }
   }
-  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+parts.join('')+extraCreases(options,frames[i])+'</svg>');
+  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+(options.blur && !inkOnly?'<g style="filter:blur('+options.blur*.016+'px)">'+parts.join('')+'</g>':parts.join(''))+'</svg>');
 }

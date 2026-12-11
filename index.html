@@ -24,6 +24,8 @@
 <section id="stock" hidden><label for="paper">Paper stock</label><select id="paper"><option value="cotton">Assignment paper</option><option value="bordered">KIIT bordered assignment</option><option value="dots">Dot notebook</option><option value="plain">Plain white</option><option value="ruled">Ruled notebook</option><option value="grid">Graph paper</option></select>
 <label for="grain">Paper crumple <output id="grainval"></output></label><input type="range" id="grain" min="0" max="300"><div class="ends"><span>Smooth</span><span>Heavily crumpled</span></div>
 <p class="hint">100% matches the reference. Above 100% adds ridges and deeper folds.</p>
+<label for="dirt">Paper dirt <output id="dirtval"></output></label><input type="range" id="dirt" min="0" max="100">
+<label for="blur">Phone focus blur <output id="blurval"></output></label><input type="range" id="blur" min="0" max="100">
 <label for="camera">Camera view</label><select id="camera"><option value="reference">Match reference pages</option><option value="first">First photo · slight tilt</option><option value="second">Second photo · nearly level</option><option value="flat">Flat A4 sheet</option></select>
 <label for="framing">Framing</label><select id="framing"><option value="pdf">Original PDF margins</option><option value="tight">Fill frame with paper</option></select>
 <label class="check"><input id="marks" type="checkbox"> Corner marks and page numbers</label>
@@ -34,5 +36,5 @@
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
 <p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>
-<script src="lettering.js"></script><script src="additional-hands.js"></script><script src="desk-hands.js"></script><script src="ink-samples.js"></script><script src="reference-hands.js"></script><script src="ref-extra.js"></script><script src="paper-photos.js"></script><script src="stationery.js"></script><script src="crease-relief.js"></script><script src="surface.js"></script><script src="camera.js"></script><script src="pen.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="capture.js"></script>
+<script src="lettering.js"></script><script src="additional-hands.js"></script><script src="desk-hands.js"></script><script src="ink-samples.js"></script><script src="reference-hands.js"></script><script src="ref-extra.js"></script><script src="paper-photos.js"></script><script src="stationery.js"></script><script src="surface.js"></script><script src="camera.js"></script><script src="pen.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="capture.js"></script>
 </body></html>
