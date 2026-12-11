@@ -101,6 +101,14 @@ for(const name of ['size','variation','wobble','dirt','blur','grain','paper','ca
     updateControls();refresh();
   };
 }
+function insertBlock(marker){
+  const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
+  const before=start && source.value[start-1]!=='\n'?'\n':'';
+  const after=source.value[end]==='\n'?'':'\n';
+  source.setRangeText(before+marker+after,start,end,'end');
+  source.dispatchEvent(new Event('input'));
+}
+$('pageBreak').onclick=()=>{insertBlock('[page break]');$('source').focus();};
 $('correct').onclick=()=>{
   const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
   const wrong=source.value.slice(start,end)||'wrong';

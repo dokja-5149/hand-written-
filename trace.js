@@ -52,6 +52,14 @@ function traceInk(canvas,box,limit){
   if(!loops.length)throw Error('No dark ink found. Use a closer crop or a clearer image.');
   return {width,height,loops};
 }
-function contourPath(loops,project){
-  return loops.map(points=>'M'+points.map(([x,y])=>project(x,y).join(',')).join('L')+'Z').join('');
+function contourPath(loops,project,maxStep=Infinity){
+  return loops.map(points=>{
+    const mapped=[];
+    for(let i=0;i<points.length;i++){
+      const [x,y]=points[i],[u,v]=points[(i+1)%points.length];
+      const steps=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)/maxStep));
+      for(let k=0;k<steps;k++)mapped.push(project(x+(u-x)*k/steps,y+(v-y)*k/steps).join(','));
+    }
+    return 'M'+mapped.join('L')+'Z';
+  }).join('');
 }

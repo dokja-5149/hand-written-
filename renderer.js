@@ -169,6 +169,7 @@ function renderSheets(options) {
   newPage();
   const lines=text.replace(/\r\n?/g,'\n').split('\n');
   for(let i=0;i<lines.length;i++){
+    if(lines[i].trim()==='[page break]'){newPage();continue;}
     const diagramId=/^\[diagram:(\d+)\]$/.exec(lines[i].trim())?.[1];
     const diagram=diagramId && options.diagrams?.[diagramId];
     if(diagram){
@@ -182,7 +183,7 @@ function renderSheets(options) {
         const x=left+a*scale+wobble*(Math.sin(b/18+phase)+.5*Math.sin(a/24));
         const v=top+b*scale+wobble*(Math.sin(a/19+phase)+.5*Math.sin(b/16));
         return plane.project(x,v).map(n=>n.toFixed(2));
-      });
+      },wobble?14:Infinity);
       body.push('<path d="'+d+'" fill="'+ink+'" fill-rule="evenodd"/>');y+=h+step;continue;
     }
     if(lines[i].includes('|')){
