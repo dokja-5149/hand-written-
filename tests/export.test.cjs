@@ -55,3 +55,14 @@ test('PDF image stream lengths preserve arbitrary binary bytes', async () => {
   const start = header.index + header[0].length;
   assert.deepEqual(Buffer.from(pdf.slice(start, start + image.length), 'latin1'), image);
 });
+
+test('a failed page conversion stops the assignment export', async () => {
+  const attempted = [];
+  const build = exporter(async page => {
+    attempted.push(page);
+    if (page === 'broken') throw Error('Image decode failed');
+    return new Blob([page]);
+  });
+  await assert.rejects(build(['first', 'broken', 'last'], () => {}), /Image decode failed/);
+  assert.deepEqual(attempted, ['first', 'broken']);
+});
