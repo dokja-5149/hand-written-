@@ -40,6 +40,8 @@ Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing.
 
 **Writing → Arpit’s notebook** uses 52 traced uppercase and lowercase letters from the supplied page. Digits and punctuation use Notebook print. Existing drafts retain their chosen style.
 
+The same alphabet powers three more styles in **Writing**. **Arpit · Compact** narrows the letters and straightens stems. **Arpit · Slanted** leans forward. **Arpit · Connected** joins lowercase letters within each word using curved strokes. Capitals, spaces, digits and punctuation interrupt the joins.
+
 In **Writing**, choose **Draw alphabet A–Z and a–z** to enter each letter on the pad. Save each character to advance to the next missing one. Select a letter again to add a variant. Your progress is stored with the local draft.
 
 
