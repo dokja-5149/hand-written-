@@ -89,3 +89,25 @@ test('the built-in notebook alphabet supplies all 52 letters and keeps digit fal
   assert.equal(svg.match(/<path /g).length, 52);
   assert.doesNotMatch(svg, /<text|NaN|undefined/);
 });
+
+test('notebook variants produce distinct, repeatable handwriting across the alphabet', () => {
+  const text = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz';
+  const styles = ['arpit', 'arpitCompact', 'arpitItalic', 'arpitJoined'];
+  const results = styles.map(hand => {
+    const settings = {hand, text, inkOnly:true, variation:100};
+    const svg = pages(settings).join('');
+    assert.doesNotMatch(svg, /NaN|undefined|<text/);
+    assert.equal(svg, pages(settings).join(''));
+    return svg;
+  });
+  assert.equal(new Set(results).size, styles.length);
+});
+
+test('connected lowercase runs lift at punctuation and word boundaries', () => {
+  const settings = {hand:'arpitJoined', inkOnly:true, variation:0};
+  const [joined] = pages({...settings, text:'hello world'});
+  assert.equal(joined.match(/<path /g).length, 2);
+  assert.match(joined, /C[0-9]/);
+  const [split] = pages({...settings, text:'hello,world'});
+  assert.equal(split.match(/<path /g).length, 3);
+});
