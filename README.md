@@ -32,15 +32,16 @@ To dismiss the handwriting pad, use the × button, press Escape, or click outsid
 
 Choose **KIIT bordered assignment** for the printed border, emblem and page-number field. Clear the Text box to export an unused sheet. **Dot notebook** adds a dotted writing guide. In Writing, **CN assignment · looped** and **SE assignment · print** use characters traced from the respective references. Unavailable characters use the bundled cursive or print alphabet.
 
-Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing. The style cards use the page renderer. Lecture cursive shares entry and exit points across each lowercase run. The CN preset preserves short joins sampled from the photo, and the SE preset chooses among traced variants of recurring letters. Remaining Latin characters use companion alphabets. Fresh drafts start with Everyday semi-cursive, and saved drafts keep their selected hand.
+Compare **Lecture cursive**, **Margin print** and **Drafting notes** in Writing. The style cards use the page renderer. Lecture cursive shares entry and exit points across each lowercase run. The CN preset preserves short joins sampled from the photo, and the SE preset chooses among traced variants of recurring letters. Remaining Latin characters use companion alphabets. Fresh drafts start with Arpit’s notebook, and saved drafts keep their selected hand.
 
 **Everyday semi-cursive** joins short lowercase groups and prints individual letters within the same word. Capitals, digits and punctuation stay distinct. The Writing pace slider influences join length and spacing, and Reshuffle produces a different repeatable take. **Letter cursive** and **Storybook hand** provide two further alphabets.
 
 ## Personal handwriting
 
+**Writing → Arpit’s notebook** uses 52 traced uppercase and lowercase letters from the supplied page. Digits and punctuation use Notebook print. Existing drafts retain their chosen style.
+
 In **Writing**, choose **Draw alphabet A–Z and a–z** to enter each letter on the pad. Save each character to advance to the next missing one. Select a letter again to add a variant. Your progress is stored with the local draft.
 
-For a batch import, choose **Download alphabet worksheet (PDF)**. Write in dark ink below the small label in each box. Scan the entire page upright, keeping all four margins. Choose **Upload handwriting PDF**, then **Scan filled alphabet worksheet**. Check the previews, click any unwanted letters to exclude them, and save. Penroom selects **My handwriting** automatically. Ordinary PDF pages support individual letter crops.
 
 ## Assignment tools
 
@@ -50,7 +51,4 @@ For a batch import, choose **Download alphabet worksheet (PDF)**. Write in dark 
 - In **Text**, select a word and choose **Insert correction**, then type its replacement. For example, `[[teh=>the]]` prints the first word with an uneven strike and writes the second beside it. Use corrections in paragraphs, headings or table cells.
 - Pages fill automatically. Use **Insert page break** for a new section. **Save assignment PDF** downloads every page, in order, as one A4 PDF with the same appearance as the preview. Print / Save PDF is also available.
 - **Insert graph or diagram** turns dark linework in a PNG, JPG or WebP into ink. It preserves the uploaded shapes, including axis labels. For best results, crop closely and use a light, even background. Keep diagram line variation at zero for original geometry or raise it for a slight hand-drawn wobble. Move the diagram marker to its own line anywhere in the text.
-- **Writing → Upload handwriting PDF** opens a local PDF. Choose the page, enter the character, drag a tight box around it and save. Repeat for other characters or variants. Imported outlines retain the shapes you selected. The browser draft stores those shapes and the diagrams. The original PDF stays on your device.
 - **SE field notes** and **Assignment small caps** use the additional SE and CN reference tracings. Under **Paper**, raise crumple above 100% for soft fold ridges, adjust paper dirt for smudges near the edges, and adjust phone focus blur for a slightly out-of-focus photo. Zero dirt and blur preserve a clean, sharp page.
-
-PDF import uses bundled Mozilla PDF.js 5.6.205 under the Apache License 2.0. See PDFJS-LICENSE.txt.
