@@ -69,6 +69,7 @@ function updateControls(){
   for(const name of ['mistakes','wobble','dirt','blur','grain','variation','size']){
     $(name).value=state[name];$(name+'val').value=name==='size'?state[name]+' px':state[name]+'%';
   }
+  $('remix').disabled=!state.mistakes;
   $('source').value=state.text;for(const name of ['paper','camera','framing'])$(name).value=state[name];
   for(const name of ['marks','inkOnly'])$(name).checked=state[name];
   for(const b of document.querySelectorAll('[data-hand]'))b.setAttribute('aria-pressed',b.dataset.hand===state.hand);
@@ -115,6 +116,10 @@ $('correct').onclick=()=>{
   source.setRangeText('[['+wrong+'=>correction]]',start,end,'end');
   source.focus();source.setSelectionRange(start+wrong.length+4,start+wrong.length+14);
   source.dispatchEvent(new Event('input'));
+};
+$('remix').onclick=()=>{
+  state.mistakeSeed=crypto.getRandomValues(new Uint32Array(1))[0];
+  refresh();
 };
 $('shuffle').onclick=()=>{state.seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh();};
 $('prev').onclick=()=>{page--;showPage();};$('next').onclick=()=>{page++;showPage();};
