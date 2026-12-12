@@ -1,9 +1,10 @@
 const installButton = document.getElementById('installApp');
 const help = document.getElementById('installHelp');
 let installPrompt;
+const nativeApp = window.Capacitor?.isNativePlatform?.() === true;
 
 function installed() {
-  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return nativeApp || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 }
 
 installButton.hidden = installed() || location.protocol === 'file:';
@@ -30,7 +31,7 @@ installButton.onclick = async () => {
   help.showModal();
 };
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+if (!nativeApp && 'serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./service-worker.js').catch(() => {
     document.getElementById('offlineNotice').hidden = false;
   });
