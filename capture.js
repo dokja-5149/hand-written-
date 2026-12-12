@@ -6,12 +6,27 @@ function padStatus(){
   const ch=sampleCharacter(), count=state.samples[ch]?.length||0;
   $('sampleCount').textContent=ch ? count+' saved for “'+ch+'”' : 'Enter a character.';
   $('saveGlyph').disabled=!ch || !strokes.length;
+  $('undoStroke').disabled=!strokes.length;
 }
 function clearPad(){strokes=[];pointer=null;$('drawn').replaceChildren();padStatus();}
-$('capture').onclick=()=>{clearPad();dialog.showModal();};
+let opener;
+function openTrainer(button){
+  opener=button;
+  clearPad();
+  $('pdfPanel').open=button===$('uploadPDF');
+  $('alphabetGrid').hidden=button!==$('alphabetPad');
+  updateAlphabet();
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+$('capture').onclick=()=>openTrainer($('capture'));
+$('uploadPDF').onclick=()=>{
+  openTrainer($('uploadPDF'));
+  $('samplePDF').click();
+};
 function closeTrainer(){
   if(dialog.open)dialog.close();
-  $('capture').focus();
+  opener?.focus();
 }
 $('closeTrainer').onclick=closeTrainer;
 dialog.onkeydown=e=>{
@@ -24,6 +39,12 @@ dialog.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeTrainer();
 };
 $('clearPad').onclick=clearPad;
+$('undoStroke').onclick=()=>{
+  pointer=null;
+  strokes.pop();
+  $('drawn').lastElementChild?.remove();
+  padStatus();
+};
 $('character').oninput=clearPad;
 function point(e){
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse());
@@ -51,7 +72,22 @@ $('saveGlyph').onclick=()=>{
     const points=line.map(([x,y])=>Math.round((x-left)*7+24)+' '+Math.round((135-y)*7));
     return 'M'+points.join('L')+(points.length===1?'L'+points[0]: '');
   }).join(' ');
-  (state.samples[ch]??=[]).push([Math.max(140,(right-left)*7+94),d]);
-  if(!labels.personal){labels.personal='My handwriting';addStyle('personal',labels.personal);}
-  state.hand='personal';clearPad();updateControls();refresh();
+  saveSample(ch,[Math.max(140,(right-left)*7+94),d]);
+};
+function saveSample(ch,form){
+  saveLetters([[ch,form]]);
+}
+function saveLetters(entries){
+  for(const [ch,form] of entries)(state.samples[ch]??=[]).push(form);
+  labels.personal='My handwriting';
+  document.querySelector('[data-hand="personal"]')?.remove();
+  addStyle('personal',labels.personal);
+  $('styles').scrollTop=0;
+  state.hand='personal';
+  const next=nextMissingLetter(sampleCharacter());
+  if(opener===$('alphabetPad') && next)chooseLetter(next);
+  else clearPad();
+  updateAlphabet();
+  updateControls();
+  refresh();
 };

@@ -34,7 +34,7 @@ function renderSheets(options) {
     return (raw/1000+tracking)*em;
   };
   const measure=(str,em)=>units(str).reduce((sum,ch)=>sum+width(ch,em),0);
-  function write(line,x,baseline,em){
+  function write(line,x,baseline,em,strikes=[]){
     const letters=units(line),phase=rnd()*6,origin=x;
     const drift=rnd()*strength*.020;
     let pace=1,slant=0,lift=0;
@@ -47,6 +47,13 @@ function renderSheets(options) {
     });
     const total=movements.reduce((sum,m)=>sum+m.advance,0);
     const fit=total?measure(line,em)/total:1;
+    const positions=[x];
+    if(strikes.length){
+      letters.forEach((ch,i)=>{
+        const left=positions.at(-1), step=movements[i].advance*fit/ch.length;
+        for(let j=1;j<=ch.length;j++)positions.push(left+step*j);
+      });
+    }
     let resume=0;
     letters.forEach((ch,i)=>{
       if(i<resume)return;
@@ -69,6 +76,9 @@ function renderSheets(options) {
           const [w,d]=scans[Math.floor((rnd()+.5)*scans.length)];
           const sx=em/1000*scans[0][0]/w*(1+noise()*.08),sy=-em/1000*(1+noise()*.08);
           shape='<path d="'+d+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-width="49" stroke-linejoin="round" stroke-linecap="round" opacity="'+(.93+noise()*.10)+'"/>';
+        }else if(glyph?.[2]==='outline'){
+          const sx=em/1000*choices[0][0]/glyph[0],sy=-em/1000;
+          shape='<path d="'+glyph[1]+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="'+ink+'" fill-rule="evenodd"/>';
         }else if(glyph){
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
           const alternate=hand==='margin' && printAlternates[ch] && rnd()>0?printAlternates[ch]:glyph;
@@ -79,6 +89,7 @@ function renderSheets(options) {
       }
       x+=m.advance*fit;
     });
+    for(const [a,b] of strikes)strike(positions[a],baseline,positions[b]-positions[a],em);
   }
   function wrap(str,max,em) {
     const lines=[]; let line='';
@@ -98,7 +109,7 @@ function renderSheets(options) {
     const frame=photoFrame(camera,options.framing,pages.length);
     plane=paperPlane(frame);
     pages.push(body);frames.push(frame);
-    if(!inkOnly)body.push(pageScenery(options,plane,frame,step));
+    if(!inkOnly)body.push(pageScenery(options,plane,frame,step)+paperWear(options,frame,pages.length-1));
     if(bordered){
       if(!inkOnly)body.push(assignmentBorder(plane));
       if(marks && text.trim())write(String(pages.length),675,71,17);
@@ -115,7 +126,8 @@ function renderSheets(options) {
     const count=rows.reduce((n,r)=>Math.max(n,r.length),0), gap=12, em=Math.max(13,size*.78);
     // Reserve the longest word in each column before sharing spare space.
     const mins=Array(count).fill(20), desired=Array(count).fill(20);
-    for(const row of rows)row.forEach((cell,i)=>{
+    for(const row of rows)row.forEach((raw,i)=>{
+      const cell=correctionText(raw).visible;
       for(const word of cell.split(/\s+/))mins[i]=Math.max(mins[i],measure(word,em)+gap+2);
       desired[i]=Math.max(desired[i],Math.min(350,measure(cell,em)+gap+2));
     });
@@ -124,7 +136,7 @@ function renderSheets(options) {
     const sum=weights.reduce((a,b)=>a+b,0);
     const col=mins.map((w,i)=>minimum>=usable?w/minimum*usable:w+(usable-minimum)*weights[i]/sum);
     const leading=em*1.42;
-    const prepare=row=>col.map((w,i)=>wrap(row[i]||'',Math.max(1,w-gap),em));
+    const prepare=row=>col.map((w,i)=>layoutText(row[i]||'',Math.max(1,w-gap),em));
     const header=prepare(rows[0]);
     function drawRow(cells,repeat){
       const n=Math.max(...cells.map(c=>c.length));
@@ -132,7 +144,7 @@ function renderSheets(options) {
       for(let j=0;j<n;j++){
         if(y+leading>sheetHeight-65){newPage();if(repeat && Math.max(...header.map(c=>c.length))*leading<400)drawRow(header,false);}
         let x=margin;
-        cells.forEach((c,i)=>{if(c[j])write(c[j],x,y,em);x+=col[i];});
+        cells.forEach((c,i)=>{if(c[j])writeLine(c[j],x,y,em);x+=col[i];});
         y+=leading;
       }
       y+=8;
@@ -144,9 +156,62 @@ function renderSheets(options) {
     const w=Math.ceil(measure(text,size)+7);
     return ['<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 '+w+' 32">'+body.join('')+'</svg>'];
   }
+  function correctionText(raw){
+    let visible='',end=0;
+    const crossed=[];
+    for(const match of raw.matchAll(/\[\[([^\]\n]+?)=> *([^\]\n]+?)\]\]/g)){
+      visible+=raw.slice(end,match.index);
+      const wrong=match[1].trim(),start=visible.length;
+      visible+=wrong;
+      crossed.push([start,visible.length]);
+      visible+=' '+match[2].trim();end=match.index+match[0].length;
+    }
+    return {visible:visible+raw.slice(end),crossed};
+  }
+  function layoutText(raw,max,em){
+    const {visible,crossed}=correctionText(raw.trim().replace(/\s+/g,' '));
+    let position=0;
+    return wrap(visible,max,em).map(text=>{
+      const start=visible.indexOf(text,position);position=start+text.length;
+      const strikes=[];
+      for(const [a,b] of crossed){
+        const left=Math.max(a,start),right=Math.min(b,position);
+        if(left<right)strikes.push([left-start,right-start]);
+      }
+      return {text,strikes};
+    });
+  }
+  function writeLine(line,x,y,em){
+    write(line.text,x,y,em,line.strikes);
+  }
+  function strike(x,baseline,w,em){
+    const pts=[];
+    for(let i=0;i<=6;i++){
+      pts.push(plane.project(x-1+(w+3)*i/6,baseline-em*.24+rnd()*em*.12));
+    }
+    body.push('<path d="M'+pts.join('L')+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(em*.075)+'"/>');
+  }
   newPage();
-  const lines=text.replace(/\r\n?/g,'\n').split('\n');
+  const normalized=text.replace(/\r\n?/g,'\n');
+  const lines=automaticCorrections(normalized,options.mistakes,options.mistakeSeed??seed).split('\n');
   for(let i=0;i<lines.length;i++){
+    if(lines[i].trim()==='[page break]'){newPage();continue;}
+    const diagramId=/^\[diagram:(\d+)\]$/.exec(lines[i].trim())?.[1];
+    const diagram=diagramId && options.diagrams?.[diagramId];
+    if(diagram){
+      const scale=Math.min(usable/diagram.width,420/diagram.height,2);
+      const w=diagram.width*scale,h=diagram.height*scale;
+      ensure(h+step);
+      const left=(sheetWidth-w)/2,top=y-size*.6;
+      const phase=Number(diagramId)%17+seed%19;
+      const wobble=(options.wobble??35)/100;
+      const d=contourPath(diagram.loops,(a,b)=>{
+        const x=left+a*scale+wobble*(Math.sin(b/18+phase)+.5*Math.sin(a/24));
+        const v=top+b*scale+wobble*(Math.sin(a/19+phase)+.5*Math.sin(b/16));
+        return plane.project(x,v).map(n=>n.toFixed(2));
+      },wobble?14:Infinity);
+      body.push('<path d="'+d+'" fill="'+ink+'" fill-rule="evenodd"/>');y+=h+step;continue;
+    }
     if(lines[i].includes('|')){
       const rows=[];
       while(i<lines.length && lines[i].includes('|')){
@@ -155,12 +220,14 @@ function renderSheets(options) {
       i--;table(rows);continue;
     }
     const heading=/^#\s/.test(lines[i]), em=heading?size*1.28:size;
-    for(const line of wrap(heading?lines[i].slice(2):lines[i],usable-6,em)){
-      ensure(step); const x=heading?(sheetWidth-measure(line,em))/2:margin;
-      write(line,x,y,em);
+    const raw=heading?lines[i].slice(2):lines[i];
+    for(const item of layoutText(raw,usable-6,em)){
+      const line=item.text;
+      ensure(step);const x=heading?(sheetWidth-measure(line,em))/2:margin;
+      writeLine(item,x,y,em);
       if(heading && line)body.push('<path d="M'+plane.project(x,y+7)+' Q'+plane.project(x+measure(line,em)*.51,y+10)+' '+plane.project(x+measure(line,em),y+6)+'" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
       y+=heading?step*1.35:step;
     }
   }
-  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+parts.join('')+extraCreases(options,frames[i])+'</svg>');
+  return pages.map((parts,i)=>'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 794 1123" role="img" aria-label="Handwritten page '+(i+1)+'">'+(options.blur && !inkOnly?'<g style="filter:blur('+options.blur*.016+'px)">'+parts.join('')+'</g>':parts.join(''))+'</svg>');
 }

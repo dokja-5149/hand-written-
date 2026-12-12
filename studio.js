@@ -18,21 +18,27 @@ TC06 | History | Open the reader profile | Previous loans appear | Pass
 # Observations
 All six checks passed with the sample catalogue.
 Repeat the return and renewal checks after the next update.`;
-const initial={text:example,samples:{},hand:'everyday',size:22,ink:'#28365b',variation:83,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
+const initial={text:example,samples:{},diagrams:{},wobble:35,hand:'everyday',size:22,ink:'#28365b',mistakes:4,variation:83,dirt:0,blur:0,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
-const labels={everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
+const labels={fieldNotes:'SE field notes',titleBlock:'Assignment small caps',everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
 try {
   const draft=JSON.parse(localStorage.getItem(key));
   if(draft && typeof draft.text==='string'){
     state.text=draft.text;
-    for(const [name,min,max] of [['size',15,36],['variation',0,100],['grain',0,300],['seed',0,4294967295]]){
+    for(const [name,min,max] of [['mistakes',0,20],['size',15,36],['variation',0,100],['grain',0,300],['dirt',0,100],['blur',0,100],['wobble',0,100],['mistakeSeed',0,4294967295],['seed',0,4294967295]]){
       if(Number.isInteger(draft[name]) && draft[name]>=min && draft[name]<=max)state[name]=draft[name];
+    }
+    if(draft.diagrams && typeof draft.diagrams==='object'){
+      for(const [id,d] of Object.entries(draft.diagrams)){
+        if(/^\d+$/.test(id) && d && d.width>0 && d.width<=640 && d.height>0 && d.height<=640 &&
+          Array.isArray(d.loops) && d.loops.every(loop=>Array.isArray(loop) && loop.every(p=>Array.isArray(p) && p.length===2 && p.every(Number.isFinite))))state.diagrams[id]=d;
+      }
     }
     if(draft.samples && typeof draft.samples==='object'){
       for(const [ch,forms] of Object.entries(draft.samples)){
         if(Array.from(ch).length!==1 || !Array.isArray(forms))continue;
-        const safe=forms.filter(f=>Array.isArray(f)&&Number.isFinite(f[0])&&f[0]>0&&typeof f[1]==='string'&&/^[ML0-9., -]+$/.test(f[1]));
+        const safe=forms.filter(f=>Array.isArray(f)&&Number.isFinite(f[0])&&f[0]>0&&typeof f[1]==='string'&&(f[2]==='outline'?/^[MLZ0-9., -]+$/:/^[ML0-9., -]+$/).test(f[1]));
         if(safe.length)state.samples[ch]=safe;
       }
     }
@@ -60,14 +66,15 @@ function showPage(){
 }
 function refresh(){clearTimeout(timer);sheets=renderSheets(state);showPage();persist();}
 function updateControls(){
-  for(const name of ['grain','variation','size']){
+  for(const name of ['mistakes','wobble','dirt','blur','grain','variation','size']){
     $(name).value=state[name];$(name+'val').value=name==='size'?state[name]+' px':state[name]+'%';
   }
+  $('remix').disabled=!state.mistakes;
   $('source').value=state.text;for(const name of ['paper','camera','framing'])$(name).value=state[name];
   for(const name of ['marks','inkOnly'])$(name).checked=state[name];
   for(const b of document.querySelectorAll('[data-hand]'))b.setAttribute('aria-pressed',b.dataset.hand===state.hand);
   for(const b of document.querySelectorAll('[data-ink]'))b.setAttribute('aria-pressed',b.dataset.ink===state.ink);
-  $('grain').disabled=$('paper').disabled=$('camera').disabled=state.inkOnly;
+  $('dirt').disabled=$('blur').disabled=$('grain').disabled=$('paper').disabled=$('camera').disabled=state.inkOnly;
   $('framing').disabled=state.inkOnly||state.camera==='flat';
 }
 function tab(name){
@@ -81,7 +88,9 @@ function addStyle(hand,label){
   const b=document.createElement('button');b.className='style';b.dataset.hand=hand;b.textContent=label;
   const [sample]=renderSheets({...initial,hand,samples:state.samples,text:'Notes',size:24,specimen:true});
   b.insertAdjacentHTML('beforeend',sample);
-  b.onclick=()=>{state.hand=hand;updateControls();refresh();};$('styles').append(b);
+  b.onclick=()=>{state.hand=hand;updateControls();refresh();};
+  if(hand==='personal')$('styles').prepend(b);
+  else $('styles').append(b);
 }
 for(const [hand,label] of Object.entries(labels))addStyle(hand,label);
 for(const [name,color] of Object.entries(colors)){
@@ -89,12 +98,31 @@ for(const [name,color] of Object.entries(colors)){
   b.onclick=()=>{state.ink=color;updateControls();refresh();};$('inks').append(b);
 }
 $('source').oninput=e=>{state.text=e.target.value;page=0;clearTimeout(timer);timer=setTimeout(refresh,180);};
-for(const name of ['size','variation','grain','paper','camera','framing','marks','inkOnly']){
+for(const name of ['mistakes','size','variation','wobble','dirt','blur','grain','paper','camera','framing','marks','inkOnly']){
   $(name).oninput=e=>{
     state[name]=e.target.type==='checkbox'?e.target.checked:['paper','camera','framing'].includes(name)?e.target.value:Number(e.target.value);
     updateControls();refresh();
   };
 }
+function insertBlock(marker){
+  const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
+  const before=start && source.value[start-1]!=='\n'?'\n':'';
+  const after=source.value[end]==='\n'?'':'\n';
+  source.setRangeText(before+marker+after,start,end,'end');
+  source.dispatchEvent(new Event('input'));
+}
+$('pageBreak').onclick=()=>{insertBlock('[page break]');$('source').focus();};
+$('correct').onclick=()=>{
+  const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
+  const wrong=source.value.slice(start,end)||'wrong';
+  source.setRangeText('[['+wrong+'=>correction]]',start,end,'end');
+  source.focus();source.setSelectionRange(start+wrong.length+4,start+wrong.length+14);
+  source.dispatchEvent(new Event('input'));
+};
+$('remix').onclick=()=>{
+  state.mistakeSeed=crypto.getRandomValues(new Uint32Array(1))[0];
+  refresh();
+};
 $('shuffle').onclick=()=>{state.seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh();};
 $('prev').onclick=()=>{page--;showPage();};$('next').onclick=()=>{page++;showPage();};
 $('print').onclick=()=>window.print();
