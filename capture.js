@@ -8,10 +8,22 @@ function padStatus(){
   $('saveGlyph').disabled=!ch || !strokes.length;
 }
 function clearPad(){strokes=[];pointer=null;$('drawn').replaceChildren();padStatus();}
-$('capture').onclick=()=>{clearPad();dialog.showModal();};
+let opener;
+function openTrainer(button){
+  opener=button;
+  clearPad();
+  $('pdfPanel').open=button===$('uploadPDF');
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+$('capture').onclick=()=>openTrainer($('capture'));
+$('uploadPDF').onclick=()=>{
+  openTrainer($('uploadPDF'));
+  $('samplePDF').click();
+};
 function closeTrainer(){
   if(dialog.open)dialog.close();
-  $('capture').focus();
+  opener?.focus();
 }
 $('closeTrainer').onclick=closeTrainer;
 dialog.onkeydown=e=>{

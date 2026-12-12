@@ -21,7 +21,11 @@
 <input type="range" id="mistakes" min="0" max="20" aria-describedby="mistakeHelp">
 <p class="hint" id="mistakeHelp">Cross out a typo and rewrite the word automatically. Set to 0% to turn off.</p>
 <button class="personal" id="remix">Shuffle mistakes</button>
-<div class="field"></div><h3>Handwriting style</h3><div id="styles"></div><button class="personal" id="capture">+ Add your handwriting</button><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
+<div class="field">
+<h3>Your handwriting</h3>
+<button class="primary" id="uploadPDF">Upload handwriting PDF</button>
+<button class="personal" id="capture">Draw a character</button>
+</div><h3>Handwriting style</h3><div id="styles"></div><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
 <label for="size">Writing size <output id="sizeval"></output></label><input type="range" id="size" min="15" max="36">
 <label for="variation">Writing pace <output id="variationval"></output></label><input type="range" id="variation" min="0" max="100">
 <div class="ends"><span>Careful</span><span>Hurried</span></div>
@@ -39,7 +43,7 @@
 <dialog id="trainer" aria-labelledby="trainerTitle"><div class="dialogBar"><h2 id="trainerTitle">Your handwriting</h2><button type="button" id="closeTrainer" aria-label="Close handwriting capture">×</button></div>
 <p class="hint">Choose a character, then draw it on the baseline. Save several versions for natural repeats. Unsampled characters use notebook print.</p>
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
-<details><summary>Import characters from a handwriting PDF</summary>
+<details id="pdfPanel"><summary>Import characters from a handwriting PDF</summary>
 <input id="samplePDF" type="file" aria-label="Upload handwriting PDF" accept=".pdf,application/pdf"><p id="pdfStatus" role="status">Choose a scan, enter its character above, then crop the letter.</p>
 <div id="pdfView" hidden><div class="cropStage"><canvas id="pdfPage" aria-label="Drag to select a character"></canvas><span id="cropBox" hidden></span></div>
 <div class="tools"><button id="sampleBack">Previous page</button><button id="sampleNext">Next page</button><button id="useCrop" disabled>Save selected letter</button></div></div></details>
