@@ -6,6 +6,7 @@ function padStatus(){
   const ch=sampleCharacter(), count=state.samples[ch]?.length||0;
   $('sampleCount').textContent=ch ? count+' saved for “'+ch+'”' : 'Enter a character.';
   $('saveGlyph').disabled=!ch || !strokes.length;
+  $('undoStroke').disabled=!strokes.length;
 }
 function clearPad(){strokes=[];pointer=null;$('drawn').replaceChildren();padStatus();}
 let opener;
@@ -38,6 +39,12 @@ dialog.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeTrainer();
 };
 $('clearPad').onclick=clearPad;
+$('undoStroke').onclick=()=>{
+  pointer=null;
+  strokes.pop();
+  $('drawn').lastElementChild?.remove();
+  padStatus();
+};
 $('character').oninput=clearPad;
 function point(e){
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse());
