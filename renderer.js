@@ -34,7 +34,7 @@ function renderSheets(options) {
     return (raw/1000+tracking)*em;
   };
   const measure=(str,em)=>units(str).reduce((sum,ch)=>sum+width(ch,em),0);
-  function write(line,x,baseline,em){
+  function write(line,x,baseline,em,strikes=[]){
     const letters=units(line),phase=rnd()*6,origin=x;
     const drift=rnd()*strength*.020;
     let pace=1,slant=0,lift=0;
@@ -47,6 +47,13 @@ function renderSheets(options) {
     });
     const total=movements.reduce((sum,m)=>sum+m.advance,0);
     const fit=total?measure(line,em)/total:1;
+    const positions=[x];
+    if(strikes.length){
+      letters.forEach((ch,i)=>{
+        const left=positions.at(-1), step=movements[i].advance*fit/ch.length;
+        for(let j=1;j<=ch.length;j++)positions.push(left+step*j);
+      });
+    }
     let resume=0;
     letters.forEach((ch,i)=>{
       if(i<resume)return;
@@ -82,6 +89,7 @@ function renderSheets(options) {
       }
       x+=m.advance*fit;
     });
+    for(const [a,b] of strikes)strike(positions[a],baseline,positions[b]-positions[a],em);
   }
   function wrap(str,max,em) {
     const lines=[]; let line='';
@@ -168,14 +176,13 @@ function renderSheets(options) {
       const strikes=[];
       for(const [a,b] of crossed){
         const left=Math.max(a,start),right=Math.min(b,position);
-        if(left<right)strikes.push([measure(visible.slice(start,left),em),measure(visible.slice(left,right),em)]);
+        if(left<right)strikes.push([left-start,right-start]);
       }
       return {text,strikes};
     });
   }
   function writeLine(line,x,y,em){
-    write(line.text,x,y,em);
-    for(const [offset,width] of line.strikes)strike(x+offset,y,width,em);
+    write(line.text,x,y,em,line.strikes);
   }
   function strike(x,baseline,w,em){
     const pts=[];
