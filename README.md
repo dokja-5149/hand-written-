@@ -1,6 +1,16 @@
 # Penroom
 An offline handwriting editor for Windows and the web. Download this repository as a ZIP, extract the whole folder, and open index.html in Edge, Chrome, or Firefox. No installation, server, account, or build step is required.
 
+## Install Penroom
+
+**Windows 10 or 11** — Download the repository ZIP and extract it. Double-click **Install-Penroom.cmd** in the extracted folder. It copies the editor to `%LOCALAPPDATA%\Penroom`, creates Desktop and Start menu shortcuts and opens a dedicated Microsoft Edge or Google Chrome window. Run the installer again from a newer extracted copy to update. Remove the two shortcuts and the local Penroom folder to uninstall. Browser storage holds the draft for each location, so a local copy and the hosted app have separate drafts.
+
+**Desktop and mobile browsers** — Open [the private Penroom app](https://penroom-handwriting-studio.redjasmine128.chatgpt.site) with your account. Choose **Install app**. On iPhone and iPad use Safari’s Share menu and Add to Home Screen. Open the app online first so the browser can cache the editor. Offline availability depends on browser storage and service worker support.
+
+For static hosting, run `python build_web.py` and serve the resulting `dist` directory over HTTPS.
+
+## Writing
+
 Type or paste notes into the editor. Start a line with # for an underlined heading, or separate cells with | for a table. Consecutive table lines form one table and the first row repeats on continuation pages. The example uses fictional assignment content.
 
 Use **Writing → Draw a character** to draw a character with a mouse, touchscreen, or stylus. Save multiple samples of the same character for more variation. My handwriting uses your samples first and notebook print for remaining letters. Personal samples stay in the local draft.
