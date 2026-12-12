@@ -29,3 +29,6 @@
 #trainer:has(details[open]) #padHelp{display:none}
 #pdfStatus{font-size:14px;line-height:1.45}
 #styles{max-height:245px;overflow-y:auto}
+#installApp{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:7px;padding:8px 12px;font-size:14px;white-space:nowrap}
+#installHelp p{line-height:1.5;font-size:15px}
+@media(max-width:540px){.bar{gap:8px}.brand{font-size:22px}.saved{font-size:11px}.saved:before{display:none}#installApp{padding:7px}}

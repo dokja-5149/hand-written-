@@ -10,7 +10,14 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<header><div class="bar"><div class="brand"><span class="logo" aria-hidden="true">✎</span>Penroom</div><span class="divider"></span><span class="subbrand">Writing desk</span><span class="saved" id="saved" role="status"></span></div></header>
+<header><div class="bar"><div class="brand"><span class="logo" aria-hidden="true">✎</span>Penroom</div><span class="divider"></span><span class="subbrand">Writing desk</span><span class="saved" id="saved" role="status"></span>
+<button id="installApp" hidden>Install app</button></div></header>
+<dialog id="installHelp" aria-labelledby="installTitle">
+<div class="dialogBar"><h2 id="installTitle">Install Penroom</h2><form method="dialog"><button aria-label="Close">×</button></form></div>
+<p><strong>Windows</strong> · In Chrome or Edge, use the install icon in the address bar or the browser’s Apps menu.</p>
+<p><strong>Android</strong> · Open the Chrome menu and select Add to Home screen, then Install.</p>
+<p><strong>iPhone or iPad</strong> · Open in Safari, tap Share, then Add to Home Screen.</p>
+</dialog>
 <main>
 <section class="intro"><div><h1>Handwriting studio<span>.</span></h1><p>Turn your text into handwritten pages.</p></div><button id="print" class="primary">Print / Save PDF <span aria-hidden="true">↗</span></button></section>
 <div class="desk">
@@ -66,4 +73,4 @@
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
 <p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="undoStroke">Undo stroke</button><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>
 <script src="lettering.js"></script><script src="additional-hands.js"></script><script src="desk-hands.js"></script><script src="ink-samples.js"></script><script src="reference-hands.js"></script><script src="ref-extra.js"></script><script src="paper-photos.js"></script><script src="stationery.js"></script><script src="surface.js"></script><script src="camera.js"></script><script src="pen.js"></script><script src="trace.js"></script><script src="corrections.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="export-pdf.js"></script><script src="capture.js"></script>
-<script src="diagram.js"></script><script src="pdf-modules.js"></script><script src="pdf-samples.js"></script><script src="alphabet.js"></script></body></html>
+<script src="diagram.js"></script><script src="pdf-modules.js"></script><script src="pdf-samples.js"></script><script src="alphabet.js"></script><script src="install.js"></script></body></html>
