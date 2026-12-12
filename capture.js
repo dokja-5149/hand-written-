@@ -66,7 +66,13 @@ $('saveGlyph').onclick=()=>{
   saveSample(ch,[Math.max(140,(right-left)*7+94),d]);
 };
 function saveSample(ch,form){
-  (state.samples[ch]??=[]).push(form);
-  if(!labels.personal){labels.personal='My handwriting';addStyle('personal',labels.personal);}
+  saveLetters([[ch,form]]);
+}
+function saveLetters(entries){
+  for(const [ch,form] of entries)(state.samples[ch]??=[]).push(form);
+  labels.personal='My handwriting';
+  document.querySelector('[data-hand="personal"]')?.remove();
+  addStyle('personal',labels.personal);
+  $('styles').prepend($('styles').lastElementChild);
   state.hand='personal';clearPad();updateControls();refresh();
 };

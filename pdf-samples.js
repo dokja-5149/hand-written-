@@ -71,7 +71,13 @@ $('useCrop').onclick=()=>{
   const ch=sampleCharacter();
   if(!ch){$('pdfStatus').textContent='Enter the character first.';return;}
   try{
-    const {loops}=traceInk(sampleCanvas,crop,110);
+    saveSample(ch,readLetter(ch,crop));
+    resetCrop();$('pdfStatus').textContent='Saved “'+ch+'”. Select another letter to continue.';
+  }catch(error){$('pdfStatus').textContent=error.message;}
+};
+
+function readLetter(ch,box){
+    const {loops}=traceInk(sampleCanvas,box,110);
     let left=Infinity,top=Infinity,right=0,bottom=0;
     for(const loop of loops)for(const [x,y] of loop){
       left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
@@ -79,7 +85,5 @@ $('useCrop').onclick=()=>{
     const descends=/^[gjpqy]$/.test(ch),short=/^[aceimnorsuvwxz]$/.test(ch);
     const scale=(short?480:700)/Math.max(1,bottom-top);
     const path=contourPath(loops,(x,y)=>[Math.round((x-left)*scale+20),Math.round((bottom-y)*scale-(descends?190:0))]);
-    saveSample(ch,[Math.round((right-left)*scale+85),path,'outline']);
-    resetCrop();$('pdfStatus').textContent='Saved “'+ch+'”. Select another letter to continue.';
-  }catch(error){$('pdfStatus').textContent=error.message;}
-};
+    return [Math.round((right-left)*scale+85),path,'outline'];
+}
