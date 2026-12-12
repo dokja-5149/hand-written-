@@ -58,3 +58,20 @@ test('both additional reference hands and a cropped letter render distinct ink',
   const [page] = pages({ text, hand: 'personal', samples: { a: [[550,'M0,0L400,400L500,0Z','outline']] } });
   assert.match(page, /M0,0L400,400L500,0Z/);
 });
+
+test('automatic mistakes preserve the original word and skip protected syntax', () => {
+  const source = '# Heading\n[page break]\n[diagram:19]\n[[wrnog=>wrong]] NASA 2026 https://example.com\nExample!';
+  const output = runtime.automaticCorrections(source, 4, 42);
+  assert.equal(output.split('\n').slice(0,-1).join('\n'), source.slice(0,source.lastIndexOf('\n')));
+  assert.match(output, /\[\[(?!Example=>)[a-zA-Z]+=>Example\]\]!$/);
+  assert.equal(runtime.automaticCorrections(source, 0, 42), source);
+});
+
+test('mistakes are stable across exports and respond to frequency and shuffle', () => {
+  const text = 'example '.repeat(100);
+  const corrected = runtime.automaticCorrections(text, 4, 42);
+  assert.equal(corrected.match(/=>/g).length, 4);
+  assert.equal(runtime.automaticCorrections(text, 20, 42).match(/=>/g).length, 20);
+  assert.notEqual(corrected, runtime.automaticCorrections(text, 4, 43));
+  assert.deepEqual(pages({text, mistakes:4}), pages({text:corrected}));
+});
