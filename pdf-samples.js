@@ -21,7 +21,7 @@ function resetCrop(){
 }
 async function showSamplePage(pageNo){
   const token=++generation;
-  resetCrop();$('pdfView').hidden=true;
+  clearReview();resetCrop();$('pdfView').hidden=true;
   const page=await sampleDoc.getPage(pageNo),natural=page.getViewport({scale:1});
   const view=page.getViewport({scale:1800/Math.max(natural.width,natural.height)});
   const buffer=document.createElement('canvas');
@@ -37,7 +37,7 @@ async function showSamplePage(pageNo){
 $('samplePDF').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   const token=++generation;
-  resetCrop();$('pdfView').hidden=true;$('pdfStatus').textContent='Opening PDF…';
+  clearReview();resetCrop();$('pdfView').hidden=true;$('pdfStatus').textContent='Opening PDF…';
   try{
     if(sampleDoc){await sampleDoc.destroy();sampleDoc=null;}
     const lib=await getReader();

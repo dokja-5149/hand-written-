@@ -17,3 +17,8 @@
 #alphabetGrid .sampled{background:#dfead8;color:#345137}
 #alphabetGrid [aria-pressed=true]{outline:2px solid var(--accent)}
 @media(max-width:540px){#alphabetGrid:not([hidden]){grid-template-columns:repeat(7,1fr)}}
+#letterReview{margin:16px 0}
+#reviewGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+#reviewGrid button{display:flex;align-items:center;gap:4px;font:12px sans-serif;background:#edf3e9;border:1px solid #8f9e82;border-radius:5px;padding:3px}
+#reviewGrid svg{height:35px;width:100%;min-width:0;color:#28365b}
+#reviewGrid [aria-pressed=false]{background:white;opacity:.45}

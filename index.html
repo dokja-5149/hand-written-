@@ -47,9 +47,17 @@
 <p class="hint">Choose a character, then draw it on the baseline. Save several versions for natural repeats. Unsampled characters use notebook print.</p>
 <div id="alphabetGrid" aria-label="Alphabet"></div>
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
-<details id="pdfPanel"><summary>Import characters from a handwriting PDF</summary>
+<details id="pdfPanel"><summary>Upload handwriting PDF</summary>
 <input id="samplePDF" type="file" aria-label="Upload handwriting PDF" accept=".pdf,application/pdf"><p id="pdfStatus" role="status">Choose a scan, enter its character above, then crop the letter.</p>
-<div id="pdfView" hidden><div class="cropStage"><canvas id="pdfPage" aria-label="Drag to select a character"></canvas><span id="cropBox" hidden></span></div>
+<div id="pdfView" hidden>
+<button id="scanSheet" class="secondary">Scan filled alphabet worksheet</button>
+<p class="hint">Use a straight, full-page scan of the Penroom worksheet. For other PDFs, drag around one letter below.</p>
+<div id="letterReview" hidden>
+<h3>Review letters</h3>
+<p class="hint">Click a letter to exclude it. Saving adds the selected shapes to your handwriting.</p>
+<div id="reviewGrid"></div>
+<button class="primary" id="applyLetters">Save letters</button>
+</div><div class="cropStage"><canvas id="pdfPage" aria-label="Drag to select a character"></canvas><span id="cropBox" hidden></span></div>
 <div class="tools"><button id="sampleBack">Previous page</button><button id="sampleNext">Next page</button><button id="useCrop" disabled>Save selected letter</button></div></div></details>
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
 <p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>

@@ -62,3 +62,65 @@ $('worksheet').onclick=async()=>{
     $('letterProgress').textContent='Could not create the worksheet. Try again.';
   }finally{button.disabled=false;}
 };
+
+function scanAlphabet(canvas,read){
+  const samples=[];
+  for(const {ch,x,y,w,h} of alphabetCells()){
+    // Exclude the printed labels and leave space on all sides for scan drift.
+    const box=[(x+8)*canvas.width/794,(y+23)*canvas.height/1123,
+      (w-16)*canvas.width/794,(h-31)*canvas.height/1123];
+    try{
+      const form=read(ch,box);
+      samples.push([ch,form]);
+    }catch(error){
+      if(!error.message.startsWith('No dark ink'))throw error;
+    }
+  }
+  return samples;
+}
+function clearReview(){
+  $('reviewGrid').replaceChildren();
+  $('letterReview').hidden=true;
+  $('applyLetters').onclick=null;
+}
+$('scanSheet').onclick=()=>{
+  clearReview();
+  try{
+    const samples=scanAlphabet(sampleCanvas,readLetter);
+    if(!samples.length){
+      $('pdfStatus').textContent='No letters found. Use a filled worksheet with dark ink.';
+      return;
+    }
+    const selected=new Map(samples);
+    function countSelected(){
+      $('applyLetters').textContent='Save '+selected.size+' letters';
+      $('applyLetters').disabled=!selected.size;
+    }
+    for(const [ch,form] of samples){
+      const button=document.createElement('button');
+      button.textContent=ch;
+      button.setAttribute('aria-pressed','true');
+      const [width,path]=form;
+      const svg='<svg viewBox="0 -760 '+width+' 1010" aria-hidden="true">'+
+        '<path transform="scale(1 -1)" fill-rule="evenodd" fill="currentColor" d="'+path+'"/></svg>';
+      button.insertAdjacentHTML('beforeend',svg);
+      button.onclick=()=>{
+        if(selected.has(ch))selected.delete(ch);
+        else selected.set(ch,form);
+        button.setAttribute('aria-pressed',String(selected.has(ch)));
+        countSelected();
+      };
+      $('reviewGrid').append(button);
+    }
+    countSelected();
+    $('applyLetters').onclick=()=>{
+      if(!selected.size)return;
+      saveLetters(Array.from(selected));
+      clearReview();
+      $('pdfStatus').textContent='Saved '+selected.size+' letters to My handwriting.';
+      $('pdfStatus').scrollIntoView({block:'nearest'});
+    };
+    $('letterReview').hidden=false;
+    $('letterReview').scrollIntoView({block:'start'});
+  }catch(error){$('pdfStatus').textContent=error.message;}
+};
