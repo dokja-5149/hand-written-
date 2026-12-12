@@ -29,3 +29,9 @@ installButton.onclick = async () => {
   }
   help.showModal();
 };
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./service-worker.js').catch(() => {
+    document.getElementById('offlineNotice').hidden = false;
+  });
+}
