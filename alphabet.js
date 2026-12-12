@@ -34,3 +34,31 @@ $('alphabetPad').onclick=()=>{
 };
 $('character').addEventListener('input',updateAlphabet);
 updateAlphabet();
+
+// Coordinates use the same A4 viewBox as the page renderer.
+function alphabetCells(){
+  return Array.from(alphabet,(ch,i)=>({
+    ch,x:43+(i%6)*118,y:80+Math.floor(i/6)*112,w:118,h:112
+  }));
+}
+function alphabetSheet(){
+  const cells=alphabetCells().map(({ch,x,y,w,h})=>
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" stroke="#9da8ad" fill="none"/>'+
+    '<text x="'+(x+5)+'" y="'+(y+17)+'" font-size="15" fill="#536477">'+ch+'</text>'
+  ).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123" font-family="sans-serif">'+
+    '<rect width="794" height="1123" fill="white"/>'+
+    '<text x="43" y="35" font-size="22">Penroom alphabet</text>'+
+    '<text x="43" y="59" font-size="14">Write one letter in dark ink below each label. Leave the borders clear. Scan the full page upright.</text>'+
+    cells+'</svg>';
+}
+$('worksheet').onclick=async()=>{
+  const button=$('worksheet');
+  button.disabled=true;
+  try{
+    const pdf=await assignmentPDF([alphabetSheet()],()=>{});
+    download(pdf,'Penroom-alphabet.pdf');
+  }catch{
+    $('letterProgress').textContent='Could not create the worksheet. Try again.';
+  }finally{button.disabled=false;}
+};
