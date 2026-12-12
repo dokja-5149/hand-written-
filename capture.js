@@ -13,6 +13,8 @@ function openTrainer(button){
   opener=button;
   clearPad();
   $('pdfPanel').open=button===$('uploadPDF');
+  $('alphabetGrid').hidden=button!==$('alphabetPad');
+  updateAlphabet();
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -74,5 +76,11 @@ function saveLetters(entries){
   document.querySelector('[data-hand="personal"]')?.remove();
   addStyle('personal',labels.personal);
   $('styles').prepend($('styles').lastElementChild);
-  state.hand='personal';clearPad();updateControls();refresh();
+  state.hand='personal';
+  const next=nextMissingLetter(sampleCharacter());
+  if(opener===$('alphabetPad') && next)chooseLetter(next);
+  else clearPad();
+  updateAlphabet();
+  updateControls();
+  refresh();
 };

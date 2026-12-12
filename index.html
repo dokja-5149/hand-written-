@@ -24,6 +24,8 @@
 <div class="field">
 <h3>Your handwriting</h3>
 <button class="primary" id="uploadPDF">Upload handwriting PDF</button>
+<button class="secondary" id="alphabetPad">Draw alphabet A–Z and a–z</button>
+<p id="letterProgress" class="hint" role="status"></p>
 <button class="personal" id="capture">Draw a character</button>
 </div><h3>Handwriting style</h3><div id="styles"></div><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
 <label for="size">Writing size <output id="sizeval"></output></label><input type="range" id="size" min="15" max="36">
@@ -42,6 +44,7 @@
 </aside></div></main>
 <dialog id="trainer" aria-labelledby="trainerTitle"><div class="dialogBar"><h2 id="trainerTitle">Your handwriting</h2><button type="button" id="closeTrainer" aria-label="Close handwriting capture">×</button></div>
 <p class="hint">Choose a character, then draw it on the baseline. Save several versions for natural repeats. Unsampled characters use notebook print.</p>
+<div id="alphabetGrid" aria-label="Alphabet"></div>
 <label for="character">Character</label><input id="character" maxlength="2" value="a" autocomplete="off">
 <details id="pdfPanel"><summary>Import characters from a handwriting PDF</summary>
 <input id="samplePDF" type="file" aria-label="Upload handwriting PDF" accept=".pdf,application/pdf"><p id="pdfStatus" role="status">Choose a scan, enter its character above, then crop the letter.</p>
@@ -50,4 +53,4 @@
 <svg id="pad" viewBox="0 0 300 180" aria-label="Handwriting drawing pad"><path d="M0 45H300 M0 135H300" stroke="#cfccbe" stroke-dasharray="4 4"/><g id="drawn" fill="none" stroke="#28365b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g></svg>
 <p id="sampleCount" role="status"></p><div class="captureActions"><button class="secondary" id="clearPad">Clear pad</button><button class="primary" id="saveGlyph">Save character</button></div></dialog><div id="printPages"></div>
 <script src="lettering.js"></script><script src="additional-hands.js"></script><script src="desk-hands.js"></script><script src="ink-samples.js"></script><script src="reference-hands.js"></script><script src="ref-extra.js"></script><script src="paper-photos.js"></script><script src="stationery.js"></script><script src="surface.js"></script><script src="camera.js"></script><script src="pen.js"></script><script src="trace.js"></script><script src="corrections.js"></script><script src="renderer.js"></script><script src="studio.js"></script><script src="export-pdf.js"></script><script src="capture.js"></script>
-<script src="diagram.js"></script><script src="pdf-modules.js"></script><script src="pdf-samples.js"></script></body></html>
+<script src="diagram.js"></script><script src="pdf-modules.js"></script><script src="pdf-samples.js"></script><script src="alphabet.js"></script></body></html>

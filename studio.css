@@ -11,3 +11,9 @@
 .downloads{display:flex;gap:5px}.tools{flex-wrap:wrap;gap:6px}
 
 #trainer{max-height:90vh;overflow:auto}details{margin-top:12px}summary{cursor:pointer}input[type=file]{max-width:100%;margin-top:8px}.cropStage{position:relative}.cropStage canvas{display:block;width:100%;touch-action:none;cursor:crosshair}#cropBox{position:absolute;border:2px solid #995334;background:#ca8b4626;pointer-events:none}
+#uploadPDF{width:100%;font-size:14px}
+#alphabetGrid:not([hidden]){display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
+#alphabetGrid button{background:white;border:1px solid var(--line);border-radius:4px;font-size:14px;padding:6px 0}
+#alphabetGrid .sampled{background:#dfead8;color:#345137}
+#alphabetGrid [aria-pressed=true]{outline:2px solid var(--accent)}
+@media(max-width:540px){#alphabetGrid:not([hidden]){grid-template-columns:repeat(7,1fr)}}
