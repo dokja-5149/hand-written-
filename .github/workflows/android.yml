@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -33,3 +33,9 @@ jobs:
         with:
           name: Penroom-Android
           path: Penroom.apk
+      - name: Publish downloadable APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" Penroom.apk --target "$GITHUB_SHA" --title "Penroom Android build ${GITHUB_RUN_NUMBER}" --notes "Installable debug APK for Android."
