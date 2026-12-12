@@ -185,7 +185,8 @@ function renderSheets(options) {
     body.push('<path d="M'+pts.join('L')+'" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(em*.075)+'"/>');
   }
   newPage();
-  const lines=text.replace(/\r\n?/g,'\n').split('\n');
+  const normalized=text.replace(/\r\n?/g,'\n');
+  const lines=automaticCorrections(normalized,options.mistakes,seed).split('\n');
   for(let i=0;i<lines.length;i++){
     if(lines[i].trim()==='[page break]'){newPage();continue;}
     const diagramId=/^\[diagram:(\d+)\]$/.exec(lines[i].trim())?.[1];
