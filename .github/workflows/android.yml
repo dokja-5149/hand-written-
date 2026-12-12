@@ -53,6 +53,11 @@ jobs:
               }
           }
           JAVA
+      - name: Install custom launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp native/launcher.xml android/app/src/main/res/drawable/brand_launcher.xml
+          sed -i 's|@mipmap/ic_launcher_round|@drawable/brand_launcher|g; s|@mipmap/ic_launcher|@drawable/brand_launcher|g' android/app/src/main/AndroidManifest.xml
       - run: |
           cd android
           chmod +x gradlew
