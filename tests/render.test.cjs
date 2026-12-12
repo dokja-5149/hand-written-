@@ -75,3 +75,17 @@ test('mistakes are stable across exports and respond to frequency and shuffle', 
   assert.notEqual(corrected, runtime.automaticCorrections(text, 4, 43));
   assert.deepEqual(pages({text, mistakes:4}), pages({text:corrected}));
 });
+
+test('the built-in notebook alphabet supplies all 52 letters and keeps digit fallback', () => {
+  const text = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const {arpit, notebook} = vm.runInContext('hands', runtime);
+  for (const ch of text) {
+    assert.ok(arpit[ch][0] > 0);
+    assert.match(arpit[ch][1], /^M[ML0-9 ,-]+$/);
+    assert.notEqual(arpit[ch][1], notebook[ch][1]);
+  }
+  assert.deepEqual(arpit['5'], notebook['5']);
+  const svg = pages({text, hand:'arpit', inkOnly:true, variation:100}).join('');
+  assert.equal(svg.match(/<path /g).length, 52);
+  assert.doesNotMatch(svg, /<text|NaN|undefined/);
+});
