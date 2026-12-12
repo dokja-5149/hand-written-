@@ -3,11 +3,11 @@ setlocal
 cd /d "%~dp0"
 set "PENROOM_DIR=%LOCALAPPDATA%\Penroom"
 if not exist "index.html" goto failed
-if not exist "pdf-modules.js" goto failed
+if not exist "notebook-hand.js" goto failed
 if not exist "penroom.ico" goto failed
 if not exist "%PENROOM_DIR%" mkdir "%PENROOM_DIR%"
 if errorlevel 1 goto failed
-robocopy "." "%PENROOM_DIR%" index.html *.js studio.css penroom*.png penroom.ico app.webmanifest PDFJS-LICENSE.txt /R:1 /W:1 /NFL /NDL /NJH /NJS
+robocopy "." "%PENROOM_DIR%" index.html *.js studio.css penroom*.png penroom.ico app.webmanifest /R:1 /W:1 /NFL /NDL /NJH /NJS
 if errorlevel 8 goto failed
 powershell.exe -NoProfile -Command ^
   "$ErrorActionPreference='Stop';" ^

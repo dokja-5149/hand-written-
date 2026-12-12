@@ -18,6 +18,4 @@ def inline_script(match):
 
 
 html = re.sub(r'<script src="([\w.-]+)"></script>', inline_script, html)
-license_text = (ROOT / "PDFJS-LICENSE.txt").read_text(encoding="utf-8")
-html = html.replace("</body>", '<script type="text/plain" id="pdfjs-license">' + license_text + "</script></body>")
 (ROOT / "Penroom.html").write_text(html, encoding="utf-8")
