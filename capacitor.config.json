@@ -3,7 +3,7 @@
   "appName": "Penroom",
   "webDir": "dist",
   "android": {
-    "adjustMarginsForEdgeToEdge": "force",
+    "adjustMarginsForEdgeToEdge": "disable",
     "backgroundColor": "#faf9f2"
   }
 }
