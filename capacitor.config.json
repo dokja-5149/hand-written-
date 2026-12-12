@@ -1,5 +1,9 @@
 {
   "appId": "io.github.dokja5149.penroom",
   "appName": "Penroom",
-  "webDir": "dist"
+  "webDir": "dist",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#faf9f2"
+  }
 }
