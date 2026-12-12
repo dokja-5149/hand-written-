@@ -13,17 +13,12 @@ let opener;
 function openTrainer(button){
   opener=button;
   clearPad();
-  $('pdfPanel').open=button===$('uploadPDF');
   $('alphabetGrid').hidden=button!==$('alphabetPad');
   updateAlphabet();
   dialog.showModal();
   dialog.scrollTop=0;
 }
 $('capture').onclick=()=>openTrainer($('capture'));
-$('uploadPDF').onclick=()=>{
-  openTrainer($('uploadPDF'));
-  $('samplePDF').click();
-};
 function closeTrainer(){
   if(dialog.open)dialog.close();
   opener?.focus();
