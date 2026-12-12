@@ -39,3 +39,14 @@ test('missing cells do not shift the letter assigned to later samples', () => {
     throw Error('Unreadable scan');
   }), /Unreadable scan/);
 });
+
+test('guided entry wraps to skipped letters and stops at a complete alphabet', () => {
+  const samples = {};
+  const app = setup(samples);
+  assert.equal(app.nextMissingLetter('Z'), 'a');
+  assert.equal(app.nextMissingLetter('z'), 'A');
+  for (const {ch} of app.alphabetCells()) samples[ch] = [[500, 'M0 0L50 50']];
+  assert.equal(app.nextMissingLetter('A'), undefined);
+  delete samples.T;
+  assert.equal(app.nextMissingLetter('X'), 'T');
+});
