@@ -88,7 +88,9 @@ function addStyle(hand,label){
   const b=document.createElement('button');b.className='style';b.dataset.hand=hand;b.textContent=label;
   const [sample]=renderSheets({...initial,hand,samples:state.samples,text:'Notes',size:24,specimen:true});
   b.insertAdjacentHTML('beforeend',sample);
-  b.onclick=()=>{state.hand=hand;updateControls();refresh();};$('styles').append(b);
+  b.onclick=()=>{state.hand=hand;updateControls();refresh();};
+  if(hand==='personal')$('styles').prepend(b);
+  else $('styles').append(b);
 }
 for(const [hand,label] of Object.entries(labels))addStyle(hand,label);
 for(const [name,color] of Object.entries(colors)){

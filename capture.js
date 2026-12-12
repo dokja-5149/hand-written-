@@ -82,7 +82,7 @@ function saveLetters(entries){
   labels.personal='My handwriting';
   document.querySelector('[data-hand="personal"]')?.remove();
   addStyle('personal',labels.personal);
-  $('styles').prepend($('styles').lastElementChild);
+  $('styles').scrollTop=0;
   state.hand='personal';
   const next=nextMissingLetter(sampleCharacter());
   if(opener===$('alphabetPad') && next)chooseLetter(next);
