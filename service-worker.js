@@ -5,7 +5,7 @@ const assets = ['index.html', 'app.webmanifest', 'penroom-192.png', 'penroom-512
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    const page = await fetch(new URL('index.html', root), {cache:'reload'});
+    const page = await fetch(root, {cache:'reload'});
     if (!page.ok || page.redirected) throw Error('Studio unavailable');
     const html = await page.clone().text();
     if (!html.includes('id="preview"')) throw Error('Studio unavailable');

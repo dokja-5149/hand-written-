@@ -4,6 +4,8 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 html = (ROOT / "index.html").read_text(encoding="utf-8")
+# The portable file runs directly from disk without hosted install metadata.
+html = re.sub(r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>', '', html)
 html = html.replace(
     '<link rel="stylesheet" href="studio.css">',
     "<style>" + (ROOT / "studio.css").read_text(encoding="utf-8") + "</style>",
