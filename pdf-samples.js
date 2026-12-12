@@ -19,8 +19,7 @@ async function getReader(){
 function resetCrop(){
   crop=null;origin=null;$('cropBox').hidden=true;$('useCrop').disabled=true;
 }
-async function showSamplePage(pageNo){
-  const token=++generation;
+async function renderSamplePage(pageNo,token){
   clearReview();resetCrop();$('pdfView').hidden=true;
   const page=await sampleDoc.getPage(pageNo),natural=page.getViewport({scale:1});
   const view=page.getViewport({scale:1800/Math.max(natural.width,natural.height)});
@@ -39,16 +38,27 @@ $('samplePDF').onchange=async e=>{
   const token=++generation;
   clearReview();resetCrop();$('pdfView').hidden=true;$('pdfStatus').textContent='Opening PDF…';
   try{
-    if(sampleDoc){await sampleDoc.destroy();sampleDoc=null;}
+    const previous=sampleDoc;
+    sampleDoc=null;
+    if(previous)await previous.destroy();
+    if(token!==generation)return;
     const lib=await getReader();
     const doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true}).promise;
     if(token!==generation){await doc.destroy();return;}
-    sampleDoc=doc;await showSamplePage(1);
-  }catch{if(token===generation || !sampleCanvas.offsetWidth)$('pdfStatus').textContent='Could not open this page. Try an unlocked PDF with a clear handwriting scan.';}
-  finally{e.target.value='';}
+    sampleDoc=doc;await renderSamplePage(1,token);
+  }catch{if(token===generation)$('pdfStatus').textContent='Could not open this page. Try an unlocked PDF with a clear handwriting scan.';}
+  finally{if(token===generation)e.target.value='';}
 };
 for(const [name,step] of [['sampleBack',-1],['sampleNext',1]]){
-  $(name).onclick=()=>showSamplePage(samplePage+step).catch(()=>{$('pdfStatus').textContent='Could not render this page.';});
+  $(name).onclick=async()=>{
+    const token=++generation;
+    try{await renderSamplePage(samplePage+step,token);}
+    catch{
+      if(token!==generation)return;
+      $('pdfView').hidden=false;
+      $('pdfStatus').textContent='Could not render that page. Showing page '+samplePage+'.';
+    }
+  };
 }
 function cropPoint(e){
   const r=sampleCanvas.getBoundingClientRect();
