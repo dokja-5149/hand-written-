@@ -18,7 +18,7 @@ TC06 | History | Open the reader profile | Previous loans appear | Pass
 # Observations
 All six checks passed with the sample catalogue.
 Repeat the return and renewal checks after the next update.`;
-const initial={text:example,samples:{},diagrams:{},wobble:35,hand:'everyday',size:22,ink:'#28365b',variation:83,dirt:0,blur:0,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
+const initial={text:example,samples:{},diagrams:{},wobble:35,hand:'everyday',size:22,ink:'#28365b',mistakes:4,variation:83,dirt:0,blur:0,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
 const labels={fieldNotes:'SE field notes',titleBlock:'Assignment small caps',everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
@@ -26,7 +26,7 @@ try {
   const draft=JSON.parse(localStorage.getItem(key));
   if(draft && typeof draft.text==='string'){
     state.text=draft.text;
-    for(const [name,min,max] of [['size',15,36],['variation',0,100],['grain',0,300],['dirt',0,100],['blur',0,100],['wobble',0,100],['seed',0,4294967295]]){
+    for(const [name,min,max] of [['mistakes',0,20],['size',15,36],['variation',0,100],['grain',0,300],['dirt',0,100],['blur',0,100],['wobble',0,100],['mistakeSeed',0,4294967295],['seed',0,4294967295]]){
       if(Number.isInteger(draft[name]) && draft[name]>=min && draft[name]<=max)state[name]=draft[name];
     }
     if(draft.diagrams && typeof draft.diagrams==='object'){
@@ -66,7 +66,7 @@ function showPage(){
 }
 function refresh(){clearTimeout(timer);sheets=renderSheets(state);showPage();persist();}
 function updateControls(){
-  for(const name of ['wobble','dirt','blur','grain','variation','size']){
+  for(const name of ['mistakes','wobble','dirt','blur','grain','variation','size']){
     $(name).value=state[name];$(name+'val').value=name==='size'?state[name]+' px':state[name]+'%';
   }
   $('source').value=state.text;for(const name of ['paper','camera','framing'])$(name).value=state[name];
@@ -95,7 +95,7 @@ for(const [name,color] of Object.entries(colors)){
   b.onclick=()=>{state.ink=color;updateControls();refresh();};$('inks').append(b);
 }
 $('source').oninput=e=>{state.text=e.target.value;page=0;clearTimeout(timer);timer=setTimeout(refresh,180);};
-for(const name of ['size','variation','wobble','dirt','blur','grain','paper','camera','framing','marks','inkOnly']){
+for(const name of ['mistakes','size','variation','wobble','dirt','blur','grain','paper','camera','framing','marks','inkOnly']){
   $(name).oninput=e=>{
     state[name]=e.target.type==='checkbox'?e.target.checked:['paper','camera','framing'].includes(name)?e.target.value:Number(e.target.value);
     updateControls();refresh();

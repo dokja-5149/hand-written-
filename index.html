@@ -16,7 +16,12 @@
 <aside class="panel settings"><div class="panelhead"><h2>Studio controls</h2></div>
 <nav aria-label="Editor sections"><button data-tab="content">Text</button><button data-tab="writing">Writing</button><button data-tab="stock">Paper</button></nav>
 <section id="content" hidden><label for="source">Document text</label><textarea id="source" spellcheck="true"></textarea><p class="hint">Use # for an underlined heading and | between table cells. Type [[wrnog=>wrong]] to cross out a word and write its correction.</p><button id="pageBreak">Insert page break</button> <button id="correct">Insert correction</button><label for="diagramFile">Insert graph or diagram</label><input id="diagramFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="hint">Use dark lines on a light background. The drawing goes at the cursor.</p><label for="wobble">Diagram line variation <output id="wobbleval"></output></label><input id="wobble" type="range" min="0" max="100"><p id="diagramStatus" role="status"></p></section>
-<section id="writing"><h3>Handwriting style</h3><div id="styles"></div><button class="personal" id="capture">+ Add your handwriting</button><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
+<section id="writing">
+<label for="mistakes">Random cross-outs <output id="mistakesval"></output></label>
+<input type="range" id="mistakes" min="0" max="20" aria-describedby="mistakeHelp">
+<p class="hint" id="mistakeHelp">Cross out a typo and rewrite the word automatically. Set to 0% to turn off.</p>
+<button class="personal" id="remix">Shuffle mistakes</button>
+<div class="field"></div><h3>Handwriting style</h3><div id="styles"></div><button class="personal" id="capture">+ Add your handwriting</button><div class="field"><h3>Ink color</h3><div id="inks"></div></div>
 <label for="size">Writing size <output id="sizeval"></output></label><input type="range" id="size" min="15" max="36">
 <label for="variation">Writing pace <output id="variationval"></output></label><input type="range" id="variation" min="0" max="100">
 <div class="ends"><span>Careful</span><span>Hurried</span></div>

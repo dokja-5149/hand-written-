@@ -186,7 +186,7 @@ function renderSheets(options) {
   }
   newPage();
   const normalized=text.replace(/\r\n?/g,'\n');
-  const lines=automaticCorrections(normalized,options.mistakes,seed).split('\n');
+  const lines=automaticCorrections(normalized,options.mistakes,options.mistakeSeed??seed).split('\n');
   for(let i=0;i<lines.length;i++){
     if(lines[i].trim()==='[page break]'){newPage();continue;}
     const diagramId=/^\[diagram:(\d+)\]$/.exec(lines[i].trim())?.[1];
