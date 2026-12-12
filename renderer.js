@@ -9,6 +9,7 @@ function generator(seed) {
 function renderSheets(options) {
   const {text,hand,size,ink,variation,grain,paper,seed,marks,inkOnly} = options;
   const face = hand==='everyday'?hands.margin:(hands[hand] || hands.notebook), rnd = generator(seed), strength = variation / 100;
+  const notebookStyle=hand.startsWith('arpit');
   const bordered=paper==='bordered',margin=bordered?87:55;
   const usable=sheetWidth-2*margin, firstBaseline=bordered?143:100;
   const pages = [],frames=[];
@@ -83,7 +84,7 @@ function renderSheets(options) {
           const widthRatio=choices?.length?choices[0][0]/glyph[0]:1;
           const alternate=hand==='margin' && printAlternates[ch] && rnd()>0?printAlternates[ch]:glyph;
           const sx=em/1000*widthRatio*glyph[0]/alternate[0]*(1+noise()*.13),sy=-em/1000*(1+noise()*.19);
-          shape='<path d="'+penTrace(alternate[1],hand==='arpit' ? strength*.36 : strength,rnd,hand==='arpit'||hand==='cnLoops'||hand==='sePrint')+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(55+noise()*38)+'" opacity="'+(.93+noise()*.13)+'"/>';
+          shape='<path d="'+penTrace(alternate[1],notebookStyle ? strength*.36 : strength,rnd,notebookStyle||hand==='cnLoops'||hand==='sePrint')+'" transform="'+transform+' scale('+sx+' '+sy+')" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(55+noise()*38)+'" opacity="'+(.93+noise()*.13)+'"/>';
         }else shape='<text transform="'+transform+'" fill="'+ink+'" font-size="'+em+'" font-family="cursive">'+escaped(ch)+'</text>';
         body.push(shape);
       }

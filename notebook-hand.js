@@ -54,3 +54,21 @@ hands.arpit = {
   y: [587, "M138 204L122 123L195 65L302 65L351 98L302 180L449 -65L522 -262L481 -351L383 -368L261 -311L179 -212L228 -163L302 -131M40 425L89 376"],
   z: [1105, "M40 357L556 425L314 17L1040 17"]
 };
+
+// Preserve the traced strokes while changing proportions and pen angle.
+// Most of the original stems lean left, so a positive shear straightens them.
+function notebookVariant(widthFactor, lean, bodyHeight, spacing) {
+  const face = {...hands.notebook};
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz') {
+    const [advance, path] = hands.arpit[ch];
+    const height = 'acemnorsuvwxz'.includes(ch) ? bodyHeight : 1;
+    const strokes = readStrokes(path).map(line => line.map(([x,y]) => [
+      Math.round(x * widthFactor + y * lean), Math.round(y * height)
+    ]));
+    const data = strokes.map(line => 'M' + line.join('L')).join('');
+    face[ch] = [Math.round(advance * widthFactor + spacing), data];
+  }
+  return face;
+}
+
+hands.arpitCompact = notebookVariant(.69, .18, 1.12, 18);
