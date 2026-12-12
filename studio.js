@@ -21,7 +21,7 @@ Repeat the return and renewal checks after the next update.`;
 const initial={text:example,samples:{},diagrams:{},wobble:35,hand:'arpit',size:22,ink:'#28365b',mistakes:4,variation:83,dirt:0,blur:0,grain:100,camera:"reference",framing:"pdf",paper:'cotton',seed:417,marks:true,inkOnly:false};
 const state={...initial}, key='penroom-draft-v1';
 const colors={'Blue ink':'#28365b','Graphite':'#34332f','Forest':'#335843','Burgundy':'#863d4a'};
-const labels={arpit:'Arpit’s notebook',arpitCompact:'Arpit · Compact',arpitItalic:'Arpit · Slanted',fieldNotes:'SE field notes',titleBlock:'Assignment small caps',everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
+const labels={arpit:'Arpit’s notebook',arpitJoined:'Arpit · Connected',arpitCompact:'Arpit · Compact',arpitItalic:'Arpit · Slanted',fieldNotes:'SE field notes',titleBlock:'Assignment small caps',everyday:'Everyday semi-cursive',letterScript:'Letter cursive',storybook:'Storybook hand',lecture:'Lecture cursive',margin:'Margin print',drafting:'Drafting notes',notebook:'Notebook print',script:'Flowing cursive',journal:'Journal hand',cnLoops:'CN assignment · looped',sePrint:'SE assignment · print'};
 try {
   const draft=JSON.parse(localStorage.getItem(key));
   if(draft && typeof draft.text==='string'){

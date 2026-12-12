@@ -73,3 +73,54 @@ function notebookVariant(widthFactor, lean, bodyHeight, spacing) {
 
 hands.arpitCompact = notebookVariant(.69, .18, 1.12, 18);
 hands.arpitItalic = notebookVariant(.86, .52, 1, 64);
+hands.arpitJoined = notebookVariant(.76, .36, 1.06, 85);
+
+// Entry and exit points on the original strokes, numbered in pen order.
+// Skip dots, crossbars and descender loops when connecting to the next letter.
+const notebookAnchors = {
+  a:[4,10], b:[1,7], c:[3,6], d:[3,12], e:[6,9], f:[4,6],
+  g:[3,16], h:[1,7], i:[1,2], j:[1,2], k:[1,5], l:[0,10],
+  m:[0,12], n:[0,8], o:[2,6], p:[1,6], q:[4,12], r:[0,3],
+  s:[3,5], t:[1,2], u:[1,7], v:[0,3], w:[1,7], x:[0,3],
+  y:[1,6], z:[0,3]
+};
+
+function notebookWord(letters, advances, x, y, em, amount, rnd, ink, plane) {
+  const origin=x;
+  const phase=rnd()*6;
+  let exit;
+  const paths=[];
+  const format=point=>point.map(n=>n.toFixed(2)).join(' ');
+  for (const [i,ch] of letters.entries()) {
+    const [width,path]=hands.arpitJoined[ch];
+    const scale=em*(1+amount*rnd()*.1)/1000;
+    const baseline=y+amount*em*.04*Math.sin(phase+(x-origin)/em);
+    const strokes=readStrokes(path).map(line=>line.map(([u,v])=>[
+      x+advances[i]*u/width, baseline-v*scale
+    ]));
+    const points=strokes.flat();
+    const [entryIndex,exitIndex]=notebookAnchors[ch];
+    const entry=points[entryIndex];
+    if (exit) {
+      const span=entry[0]-exit[0];
+      const dip=Math.max(entry[1],exit[1])+em*(.045+rnd()*amount*.025);
+      paths.push('M'+format(exit)+'C'+format([exit[0]+span*.35,dip])+' '+
+        format([entry[0]-span*.28,dip])+' '+format(entry));
+    }
+    exit=points[exitIndex];
+    for (const line of strokes) {
+      // Smooth through each sample, keeping join endpoints exactly on the stroke.
+      paths.push('M'+format(line[0]));
+      for (let j=1;j<line.length;j++) {
+        const a=line[j-1], b=line[j], prev=line[j-2]||a, next=line[j+1]||b;
+        const first=a.map((v,k)=>v+(b[k]-prev[k])/6);
+        const second=b.map((v,k)=>v-(next[k]-a[k])/6);
+        paths.push('C'+format(first)+' '+format(second)+' '+format(b));
+      }
+    }
+    x+=advances[i];
+  }
+  return '<path transform="'+plane.local(origin,y)+'" fill="none" stroke="'+ink+
+    '" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(em*.049)+
+    '" d="'+paths.join('')+'"/>';
+}

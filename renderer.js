@@ -58,11 +58,14 @@ function renderSheets(options) {
     let resume=0;
     letters.forEach((ch,i)=>{
       if(i<resume)return;
-      if((hand==='lecture'||hand==='cnLoops'||hand==='everyday') && /^[a-z]+$/.test(ch)){
+      if((hand==='lecture'||hand==='cnLoops'||hand==='everyday'||hand==='arpitJoined') && /^[a-z]+$/.test(ch)){
         let end=i+1;while(end<letters.length && /^[a-z]+$/.test(letters[end]))end++;
         const steps=movements.slice(i,end).map(m=>m.advance*fit);
         const run=letters.slice(i,end),y=baseline+movements[i].lift;
-        body.push(hand==='everyday'?mixedWord(run,steps,x,y,em,strength,rnd,ink,plane):connectedRun(run,steps,x,y,em,strength,rnd,ink,plane,sampleBank,inkOnly));
+        const args=[run,steps,x,y,em,strength,rnd,ink,plane];
+        if(hand==='arpitJoined')body.push(notebookWord(...args));
+        else if(hand==='everyday')body.push(mixedWord(...args));
+        else body.push(connectedRun(...args,sampleBank,inkOnly));
         x+=steps.reduce((a,b)=>a+b,0);resume=end;return;
       }
       const m=movements[i],noise=()=>rnd()*strength;
