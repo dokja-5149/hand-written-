@@ -72,3 +72,4 @@ function notebookVariant(widthFactor, lean, bodyHeight, spacing) {
 }
 
 hands.arpitCompact = notebookVariant(.69, .18, 1.12, 18);
+hands.arpitItalic = notebookVariant(.86, .52, 1, 64);
