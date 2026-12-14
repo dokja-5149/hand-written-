@@ -1,0 +1,28 @@
+name: Penroom Windows EXE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+      - run: go install github.com/akavel/rsrc@v0.10.2
+      - run: |
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          bash native/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Penroom-Windows
+          path: dist/Penroom-Windows-x64.exe
+      - name: Publish Windows executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "windows-${GITHUB_RUN_NUMBER}" dist/Penroom-Windows-x64.exe --target "$GITHUB_SHA" --title "Penroom Windows build ${GITHUB_RUN_NUMBER}" --notes "Unsigned Windows x64 application; requires Microsoft Edge WebView2 Runtime." --latest=false
