@@ -1,4 +1,4 @@
-const cacheName = 'penroom-shell-v1';
+const cacheName = 'penroom-shell-v2';
 const root = self.registration.scope;
 const assets = ['index.html', 'app.webmanifest', 'penroom-192.png', 'penroom-512.png'];
 
