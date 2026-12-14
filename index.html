@@ -7,10 +7,36 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="penroom-192.png">
 <link rel="apple-touch-icon" href="penroom-192.png">
+<script>
+(function(){
+  var key='penroom-theme-v1', preference='system';
+  var media=window.matchMedia('(prefers-color-scheme: dark)');
+  try { var saved=localStorage.getItem(key); if(['light','dark','system'].includes(saved)) preference=saved; } catch(e){}
+  function apply(){
+    var dark=preference==='dark'||(preference==='system'&&media.matches);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    document.querySelector('meta[name="theme-color"]').content=dark?'#201e23':'#a4432b';
+  }
+  apply();
+  function systemChanged(){if(preference==='system')apply();}
+  if(media.addEventListener)media.addEventListener('change',systemChanged);
+  else if(media.addListener)media.addListener(systemChanged);
+  document.addEventListener('DOMContentLoaded',function(){
+    var control=document.getElementById('themeChoice');
+    control.value=preference;
+    control.addEventListener('change',function(){
+      preference=control.value;
+      try{localStorage.setItem(key,preference);}catch(e){}
+      apply();
+    });
+  });
+})();
+</script>
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <header><div class="bar"><div class="brand"><span class="logo" aria-hidden="true">✎</span>Penroom</div><span class="divider"></span><span class="subbrand">Writing desk</span><span class="saved" id="saved" role="status"></span>
+<label class="theme-control" for="themeChoice">Theme <select id="themeChoice"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 <button id="installApp" hidden>Install app</button></div></header>
 <dialog id="installHelp" aria-labelledby="installTitle">
 <p id="offlineNotice" hidden>Offline storage is unavailable in this browser. Keep your connection active.</p>
