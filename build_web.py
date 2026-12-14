@@ -17,5 +17,5 @@ for name in sorted(assets):
     (output / name).write_bytes(data)
 worker = (root / 'service-worker.js').read_text(encoding='utf-8')
 version.update(worker.encode())
-worker = worker.replace('penroom-shell-v1', 'penroom-shell-' + version.hexdigest()[:16])
+worker = worker.replace('penroom-shell-v2', 'penroom-shell-' + version.hexdigest()[:16])
 (output / 'service-worker.js').write_text(worker, encoding='utf-8')
