@@ -130,20 +130,31 @@ window.addEventListener('beforeprint',()=>{refresh();$('preview').replaceChildre
 window.addEventListener('afterprint',()=>{$('printPages').replaceChildren();showPage();});
 function download(blob,name){
   const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 $('svg').onclick=()=>{
   refresh();download(new Blob([sheets[page]],{type:'image/svg+xml'}),'penroom-page-'+(page+1)+'.svg');
 };
 async function jpegPage(svg){
   const image=new Image();
-  // Same-document data URI keeps the embedded paper image readable offline.
-  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-  await image.decode();
-  const canvas=document.createElement('canvas');canvas.width=1588;canvas.height=2246;
-  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1588,2246);
-  ctx.drawImage(image,0,0,1588,2246);
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('JPEG encoding failed')),'image/jpeg',.94));
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  const canvas=document.createElement('canvas');
+  try{
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=()=>reject(Error('Could not load the page image'));
+      image.src=url;
+    });
+    canvas.width=1588;canvas.height=2246;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>
+      blob?.type==='image/jpeg'?resolve(blob):reject(Error('JPEG encoding failed')),'image/jpeg',.94));
+  }finally{
+    URL.revokeObjectURL(url);
+    canvas.width=canvas.height=0;
+  }
 }
 $('jpg').onclick=async()=>{
   const button=$('jpg');button.disabled=true;
