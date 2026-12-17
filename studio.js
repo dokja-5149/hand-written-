@@ -112,6 +112,27 @@ function insertBlock(marker){
   source.dispatchEvent(new Event('input'));
 }
 $('pageBreak').onclick=()=>{insertBlock('[page break]');$('source').focus();};
+$('underline').onclick=()=>{
+  const source=$('source'),a=source.selectionStart,b=source.selectionEnd;
+  const selected=source.value.slice(a,b);
+  const surrounded=source.value.slice(Math.max(0,a-3),a)==='<u>' && source.value.slice(b,b+4)==='</u>';
+  const replacement=surrounded?selected:selected.includes('<u>')?
+    selected.replace(/<u>(.*?)<\/u>/g,'$1'):
+    (selected||'text').split(/([|\n])/).map(part=>{
+      const core=part.trim();
+      if(!core || core==='|' || /^\[(diagram:\d+|page break)\]$/.test(core))return part;
+      return part.replace(/^(\s*(?:#\s+)?)(.*?)(\s*)$/, '$1<u>$2</u>$3');
+    }).join('');
+  source.setRangeText(replacement,surrounded?a-3:a,surrounded?b+4:b,'select');
+  source.focus();
+  if(!selected && !surrounded)source.setSelectionRange(a+3,a+7);
+  source.dispatchEvent(new Event('input'));
+};
+$('source').addEventListener('keydown',event=>{
+  if((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='u'){
+    event.preventDefault();$('underline').click();
+  }
+});
 $('correct').onclick=()=>{
   const source=$('source'),start=source.selectionStart,end=source.selectionEnd;
   const wrong=source.value.slice(start,end)||'wrong';
