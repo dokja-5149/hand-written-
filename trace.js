@@ -12,7 +12,8 @@ function traceInk(canvas,box,limit){
   const mask=new Uint8Array(width*height), histogram=new Uint32Array(256);
   let sum=0;
   for(let i=0;i<mask.length;i++){
-    const luma=Math.round(.3*data[4*i]+.59*data[4*i+1]+.11*data[4*i+2]);
+    const [r,g,b]=[data[4*i],data[4*i+1],data[4*i+2]];
+    const luma=Math.round(.55*(.3*r+.59*g+.11*b)+.45*Math.min(r,g,b));
     mask[i]=luma;histogram[luma]++;sum+=luma;
   }
   let best=0,threshold=165,count=0,subtotal=0;
@@ -23,7 +24,7 @@ function traceInk(canvas,box,limit){
     const variance=count*(mask.length-count)*delta*delta;
     if(variance>best){best=variance;threshold=t;}
   }
-  threshold=Math.min(205,threshold);
+  threshold=Math.min(205,Math.max(145,threshold));
   const stride=width+1,edges=new Map();
   function edge(a,b){
     if(!edges.has(a))edges.set(a,[]);
@@ -71,9 +72,10 @@ function penStrokes(diagram){
   const {width,height,loops}=diagram, stride=width+2;
   const pixels=new Uint8Array(stride*(height+2));
   for(const loop of loops){
+    if(!loop.length)continue;
     let [x,y]=loop[loop.length-1];
     for(const [u,v] of loop){
-      if(x===u)for(let row=Math.min(y,v);row<Math.max(y,v);row++)
+      if(x===u && x>=0 && x<=width)for(let row=Math.max(0,Math.min(y,v));row<Math.min(height,Math.max(y,v));row++)
         pixels[(row+1)*stride+x+1]^=1;
       x=u;y=v;
     }
