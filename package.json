@@ -6,6 +6,7 @@
     "build:android": "python build_web.py && npx cap sync android"
   },
   "dependencies": {
+    "penroom-save": "file:native/save",
     "@capacitor/core": "7.4.3",
     "@capacitor/android": "7.4.3"
   },
