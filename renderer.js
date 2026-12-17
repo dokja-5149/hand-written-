@@ -35,7 +35,7 @@ function renderSheets(options) {
     return (raw/1000+tracking)*em;
   };
   const measure=(str,em)=>units(str).reduce((sum,ch)=>sum+width(ch,em),0);
-  function write(line,x,baseline,em,strikes=[]){
+  function write(line,x,baseline,em,strikes=[],underlines=[]){
     const letters=units(line),phase=rnd()*6,origin=x;
     const drift=rnd()*strength*.020;
     let pace=1,slant=0,lift=0;
@@ -49,9 +49,9 @@ function renderSheets(options) {
     const total=movements.reduce((sum,m)=>sum+m.advance,0);
     const fit=total?measure(line,em)/total:1;
     const positions=[x];
-    if(strikes.length){
+    if(strikes.length||underlines.length){
       letters.forEach((ch,i)=>{
-        const left=positions.at(-1), step=movements[i].advance*fit/ch.length;
+        const left=positions[positions.length-1], step=movements[i].advance*fit/ch.length;
         for(let j=1;j<=ch.length;j++)positions.push(left+step*j);
       });
     }
@@ -93,6 +93,14 @@ function renderSheets(options) {
       }
       x+=m.advance*fit;
     });
+    for(const [a,b] of underlines){
+      const left=positions[a],span=positions[b]-left;
+      const count=Math.max(2,Math.ceil(span/48));
+      const point=t=>plane.project(left+span*t,baseline+em*(.28+strength*(.046*Math.sin(phase+6*t)+drift*3*t)));
+      let d='M'+point(0);
+      for(let k=1;k<=count;k++)d+=' Q'+point((k-.5)/count)+' '+point(k/count);
+      body.push('<path class="underline" d="'+d+'" stroke="'+ink+'" stroke-width="'+em*(notebookStyle?.063:.055)+'" stroke-linecap="round" fill="none"/>');
+    }
     for(const [a,b] of strikes)strike(positions[a],baseline,positions[b]-positions[a],em);
   }
   function wrap(str,max,em) {
@@ -170,23 +178,29 @@ function renderSheets(options) {
       crossed.push([start,visible.length]);
       visible+=' '+match[2].trim();end=match.index+match[0].length;
     }
-    return {visible:visible+raw.slice(end),crossed};
+    visible+=raw.slice(end);
+    const underlines=[],markers=[];
+    for(const m of visible.matchAll(/<u>(.+?)<\/u>/g)){
+      const start=m.index-markers.length;
+      underlines.push([start,start+m[1].length]);
+      for(let i=0;i<3;i++)markers.push(m.index+i);
+      for(let i=1;i<=4;i++)markers.push(m.index+m[0].length-i);
+    }
+    const offset=i=>i-markers.filter(pos=>pos<i).length;
+    return {visible:visible.replace(/<u>(.+?)<\/u>/g,'$1'),crossed:crossed.map(pair=>pair.map(offset)),underlines};
   }
   function layoutText(raw,max,em){
-    const {visible,crossed}=correctionText(raw.trim().replace(/\s+/g,' '));
+    const {visible,crossed,underlines}=correctionText(raw.trim().replace(/\s+/g,' '));
     let position=0;
     return wrap(visible,max,em).map(text=>{
       const start=visible.indexOf(text,position);position=start+text.length;
-      const strikes=[];
-      for(const [a,b] of crossed){
-        const left=Math.max(a,start),right=Math.min(b,position);
-        if(left<right)strikes.push([left-start,right-start]);
-      }
-      return {text,strikes};
+      const clip=ranges=>ranges.map(([a,b])=>[Math.max(a,start)-start,Math.min(b,position)-start])
+        .filter(([a,b])=>a<b);
+      return {text,strikes:clip(crossed),underlines:clip(underlines)};
     });
   }
   function writeLine(line,x,y,em){
-    write(line.text,x,y,em,line.strikes);
+    write(line.text,x,y,em,line.strikes,line.underlines);
   }
   function strike(x,baseline,w,em){
     const pts=[];
@@ -228,7 +242,7 @@ function renderSheets(options) {
     for(const item of layoutText(raw,usable-6,em)){
       const line=item.text;
       ensure(step);const x=heading?(sheetWidth-measure(line,em))/2:margin;
-      writeLine(item,x,y,em);
+      writeLine(heading?{...item,underlines:[]}:item,x,y,em);
       if(heading && line)body.push('<path d="M'+plane.project(x,y+7)+' Q'+plane.project(x+measure(line,em)*.51,y+10)+' '+plane.project(x+measure(line,em),y+6)+'" stroke="'+ink+'" fill="none" stroke-width="1.5"/>');
       y+=heading?step*1.35:step;
     }
