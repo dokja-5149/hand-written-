@@ -33,7 +33,7 @@ $('pdf').onclick=async()=>{
   try{
     refresh();
     const blob=await assignmentPDF(sheets,(n,total)=>button.textContent='Saving '+n+' / '+total);
-    download(blob,'penroom-assignment.pdf');
-  }catch{$('saved').textContent='PDF export failed. Use Print / Save PDF to save all pages.';}
+    await download(blob,'penroom-assignment.pdf');
+  }catch{$('saved').textContent=isAndroidApp()?'Could not save PDF. Check storage and try again.':'PDF export failed. Use Print / Save PDF to save all pages.';}
   finally{button.disabled=false;button.textContent='Save assignment PDF';}
 };

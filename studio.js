@@ -125,15 +125,36 @@ $('remix').onclick=()=>{
 };
 $('shuffle').onclick=()=>{state.seed=crypto.getRandomValues(new Uint32Array(1))[0];refresh();};
 $('prev').onclick=()=>{page--;showPage();};$('next').onclick=()=>{page++;showPage();};
-$('print').onclick=()=>window.print();
+$('print').onclick=()=>isAndroidApp()?$('pdf').click():window.print();
 window.addEventListener('beforeprint',()=>{refresh();$('preview').replaceChildren();$('printPages').innerHTML=sheets.join('');});
 window.addEventListener('afterprint',()=>{$('printPages').replaceChildren();showPage();});
-function download(blob,name){
+function isAndroidApp(){
+  return window.Capacitor?.getPlatform?.()==='android';
+}
+async function download(blob,name){
+  if(isAndroidApp()){
+    const bytes=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result.split(',')[1]);
+      reader.onerror=()=>reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+    try{
+      await window.Capacitor.nativePromise('PenroomSave','save',{name,type:blob.type,bytes});
+      $('saved').textContent='Saved '+name;
+    }catch(error){
+      if(error.code!=='CANCELLED')throw error;
+      $('saved').textContent='Save cancelled';
+    }
+    return;
+  }
   const url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$('svg').onclick=()=>{
-  refresh();download(new Blob([sheets[page]],{type:'image/svg+xml'}),'penroom-page-'+(page+1)+'.svg');
+$('svg').onclick=async()=>{
+  try{
+    refresh();await download(new Blob([sheets[page]],{type:'image/svg+xml'}),'penroom-page-'+(page+1)+'.svg');
+  }catch{$('saved').textContent='Could not save SVG. Check storage and try again.';}
 };
 async function jpegPage(svg){
   const image=new Image();
@@ -160,7 +181,7 @@ $('jpg').onclick=async()=>{
   const button=$('jpg');button.disabled=true;
   try{
     refresh();const number=page+1,blob=await jpegPage(sheets[page]);
-    download(blob,'penroom-page-'+number+'.jpg');
+    await download(blob,'penroom-page-'+number+'.jpg');
   }catch{$('saved').textContent='JPEG export failed. Save SVG or use Print / PDF.';}
   finally{button.disabled=false;}
 };
