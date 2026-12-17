@@ -223,12 +223,32 @@ function renderSheets(options) {
       const left=(sheetWidth-w)/2,top=y-size*.6;
       const phase=Number(diagramId)%17+seed%19;
       const wobble=(options.wobble??35)/100;
-      const d=contourPath(diagram.loops,(a,b)=>{
-        const x=left+a*scale+wobble*(Math.sin(b/18+phase)+.5*Math.sin(a/24));
-        const v=top+b*scale+wobble*(Math.sin(a/19+phase)+.5*Math.sin(b/16));
-        return plane.project(x,v).map(n=>n.toFixed(2));
-      },wobble?14:Infinity);
-      body.push('<path d="'+d+'" fill="'+ink+'" fill-rule="evenodd"/>');y+=h+step;continue;
+      const project=(a,b)=>{
+        const x=left+a*scale+wobble*(2.5*Math.sin(b/23+phase)+.8*Math.sin(b/5));
+        const v=top+b*scale+wobble*(2.7*Math.sin(a/26+phase)+.9*Math.sin(a/6));
+        return plane.project(x,v).map(n=>n.toFixed(2)).join(',');
+      };
+      if(!wobble){
+        const d=contourPath(diagram.loops,(a,b)=>project(a,b).split(','));
+        body.push('<path d="'+d+'" fill="'+ink+'" fill-rule="evenodd"/>');
+      }else{
+        const pressure=generator(seed^Number(diagramId));
+        body.push('<g class="graph-ink" fill="none" stroke="'+ink+'" stroke-linejoin="round" stroke-linecap="round">');
+        for(const path of penStrokes(diagram)){
+          const last=path.length-1;
+          let d='M'+project(...path[0]);
+          // Quadratic segments smooth the stair steps while keeping shared endpoints.
+          for(let k=1;k<last;k+=2){
+            const [x,y]=path[k],[u,v]=path[k+1];
+            d+=' Q'+project(x,y)+' '+project((x+u)/2,(y+v)/2);
+          }
+          d+=last?' L'+project(...path[last]):'l.01 0';
+          const weight=Math.min(1.85,Math.max(.85,scale*1.32))*(1+pressure()*.52*wobble);
+          body.push('<path d="'+d+'" stroke-width="'+weight.toFixed(2)+'" opacity="'+(.92+pressure()*.14).toFixed(2)+'"/>');
+        }
+        body.push('</g>');
+      }
+      y+=h+step;continue;
     }
     if(lines[i].includes('|')){
       const rows=[];
