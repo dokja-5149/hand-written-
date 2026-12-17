@@ -63,3 +63,68 @@ function contourPath(loops,project,maxStep=Infinity){
     return 'M'+mapped.join('L')+'Z';
   }).join('');
 }
+
+// Rebuild an ink mask from saved contours so existing drafts also get pen strokes.
+const diagramStrokes=new WeakMap();
+function penStrokes(diagram){
+  if(diagramStrokes.has(diagram))return diagramStrokes.get(diagram);
+  const {width,height,loops}=diagram, stride=width+2;
+  const pixels=new Uint8Array(stride*(height+2));
+  for(const loop of loops){
+    let [x,y]=loop[loop.length-1];
+    for(const [u,v] of loop){
+      if(x===u)for(let row=Math.min(y,v);row<Math.max(y,v);row++)
+        pixels[(row+1)*stride+x+1]^=1;
+      x=u;y=v;
+    }
+  }
+  for(let y=1;y<=height;y++)for(let x=2;x<=width;x++)
+    pixels[y*stride+x]^=pixels[y*stride+x-1];
+  const dirs=[-stride,1-stride,1,stride+1,stride,stride-1,-1,-stride-1];
+  // Zhang-Suen thinning preserves endpoints and junctions.
+  let changed;
+  do{
+    changed=false;
+    for(let pass=0;pass<2;pass++){
+      const remove=[];
+      for(let p=stride+1;p<pixels.length-stride-1;p++){
+        if(!pixels[p])continue;
+        const n=dirs.map(d=>pixels[p+d]);
+        const count=n.reduce((a,b)=>a+b);
+        if(count<2||count>6)continue;
+        if(n.filter((v,i)=>!v && n[(i+1)%8]).length!==1)continue;
+        if(pass ? n[0]*n[6]*(n[2]+n[4]) : n[2]*n[4]*(n[0]+n[6]))continue;
+        remove.push(p);
+      }
+      if(remove.length)changed=true;
+      for(const p of remove)pixels[p]=0;
+    }
+  }while(changed);
+
+  // Ignore diagonal shortcuts at corners. Walk each edge once, including cycles.
+  const links=new Map(), strokes=[];
+  for(let p=0;p<pixels.length;p++)if(pixels[p]){
+    const adjacent=dirs.filter((d,i)=>pixels[p+d] && (!(i%2) ||
+      !(pixels[p+dirs[i-1]]||pixels[p+dirs[(i+1)%8]])));
+    links.set(p,new Set(adjacent.map(d=>p+d)));
+  }
+  const point=p=>[p%stride-.5,Math.floor(p/stride)-.5];
+  function walk(start){
+    for(const next of links.get(start)){
+      let a=start,b=next;
+      const path=[point(a)];
+      while(true){
+        links.get(a).delete(b);links.get(b).delete(a);
+        path.push(point(b));
+        if(links.get(b).size!==1)break;
+        a=b;b=links.get(a).values().next().value;
+      }
+      strokes.push(path);
+    }
+  }
+  for(const [p,edges] of links)if(!edges.size)strokes.push([point(p)]);
+  for(const [p,edges] of links)if(edges.size!==2)walk(p);
+  for(const p of links.keys())walk(p);
+  diagramStrokes.set(diagram,strokes);
+  return strokes;
+}
