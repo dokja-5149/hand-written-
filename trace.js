@@ -75,7 +75,7 @@ function penStrokes(diagram){
     if(!loop.length)continue;
     let [x,y]=loop[loop.length-1];
     for(const [u,v] of loop){
-      if(x===u && x>=0 && x<=width)for(let row=Math.max(0,Math.min(y,v));row<Math.min(height,Math.max(y,v));row++)
+      if(x===u && x>=0 && x<width)for(let row=Math.max(0,Math.min(y,v));row<Math.min(height,Math.max(y,v));row++)
         pixels[(row+1)*stride+x+1]^=1;
       x=u;y=v;
     }
